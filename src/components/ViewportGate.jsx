@@ -15,15 +15,15 @@ export default function ViewportGate({
   id,
 }) {
   const containerRef = useRef(null);
-  const [shouldRender, setShouldRender] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const isDirectHash = id && window.location.hash === `#${id}`;
-    const isAlreadyScrolled = window.scrollY > 150;
-    return isDirectHash || isAlreadyScrolled;
-  });
+  // Always start unmounted so server and client markup match; the effect decides on the client.
+  const [shouldRender, setShouldRender] = useState(false);
 
   useEffect(() => {
     if (shouldRender) return;
+    if ((id && window.location.hash === `#${id}`) || window.scrollY > 150) {
+      const frame = requestAnimationFrame(() => setShouldRender(true));
+      return () => cancelAnimationFrame(frame);
+    }
 
     let disposed = false;
     let observer = null;
@@ -36,12 +36,8 @@ export default function ViewportGate({
       cleanup();
     };
 
-    const cleanup = () => {
-      disposed = true;
-      if (observer) {
-        observer.disconnect();
-        observer = null;
-      }
+    // Drop the "wait for intent" triggers without disposing the gate itself.
+    const stopWaiting = () => {
       if (idleHandle && typeof cancelIdleCallback === "function") {
         cancelIdleCallback(idleHandle);
       }
@@ -53,9 +49,18 @@ export default function ViewportGate({
       window.removeEventListener("touchmove", onFirstUserIntent);
     };
 
+    const cleanup = () => {
+      disposed = true;
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
+      stopWaiting();
+    };
+
     const startObserver = () => {
       const node = containerRef.current;
-      if (!node || disposed) return;
+      if (!node || disposed || observer) return;
       observer = new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) {
           mount();
@@ -64,8 +69,9 @@ export default function ViewportGate({
       observer.observe(node);
     };
 
+    // Previously this called cleanup(), which marked the gate disposed so the observer never started.
     const onFirstUserIntent = () => {
-      cleanup();
+      stopWaiting();
       startObserver();
     };
 
@@ -82,9 +88,9 @@ export default function ViewportGate({
 
     // Background idle fallback: if user stays on hero, mount during idle after 2.5s
     if (typeof requestIdleCallback === "function") {
-      idleHandle = requestIdleCallback(() => startObserver(), { timeout: 2500 });
+      idleHandle = requestIdleCallback(onFirstUserIntent, { timeout: 2500 });
     } else {
-      timerHandle = setTimeout(() => startObserver(), 2500);
+      timerHandle = setTimeout(onFirstUserIntent, 2500);
     }
 
     return cleanup;

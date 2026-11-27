@@ -20,7 +20,6 @@ export default function WorkSection() {
   const light = useTheme() === "light";
   const rootRef = useRef(null);
   const stageRef = useRef(null);
-  const galaxyFracture = useRef(0);
   const trackRef = useRef(null);
   const canvasRef = useRef(null);
   const entryRef = useRef(null);
@@ -175,19 +174,6 @@ export default function WorkSection() {
     };
     stage.addEventListener("pointermove", handlePointerMove);
 
-    const departure = gsap.matchMedia();
-    if (CSS.supports("animation-timeline: view()")) {
-      departure.add("(prefers-reduced-motion: no-preference)", () => {
-        const syncSky = self => {
-          galaxyFracture.current = THREE.MathUtils.smootherstep(self.progress, 0.07, 0.94);
-        };
-        ScrollTrigger.create({
-          trigger: root, start: "bottom bottom", end: "bottom top",
-          onRefresh: syncSky, onUpdate: syncSky,
-        });
-        return () => { galaxyFracture.current = 0; };
-      });
-    }
     const trigger = ScrollTrigger.create({
       trigger: root,
       start: "top top",
@@ -310,7 +296,6 @@ export default function WorkSection() {
       disposed = true;
       cancelAnimationFrame(frame);
       trigger.kill();
-      departure.revert();
       observer.disconnect();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", wake);
@@ -358,7 +343,6 @@ export default function WorkSection() {
           {/* Galaxy stays behind the tunnel throughout the camera journey. */}
           <div className={styles.blackPane}>
             <Galaxy
-              fractureRef={galaxyFracture}
               dpr={0.7}
               maxFps={30}
               transparent={false}

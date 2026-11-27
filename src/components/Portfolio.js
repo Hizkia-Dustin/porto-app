@@ -5,7 +5,6 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import ScrollProgress from "./reactbits/ScrollProgress";
 import ViewportGate from "./ViewportGate";
-import { museumExhibits } from "../lib/aboutExhibits.mjs";
 import { useLenis } from "lenis/react";
 import styles from "./Portfolio.module.css";
 import ThemeToggle from "./ThemeToggle";
@@ -15,6 +14,7 @@ const Topography = dynamic(() => import("./Topography"), { ssr: false });
 const TargetCursor = dynamic(() => import("./TargetCursor"), { ssr: false });
 const AboutAtrium = dynamic(() => import("./AboutAtrium"), { ssr: false });
 const WorkSection = dynamic(() => import("./WorkSection"), { ssr: false });
+const ContactRoom = dynamic(() => import("./ContactRoom"), { ssr: false });
 
 const assets = "/assets/figma/red-hero";
 const socialLinks = {
@@ -163,25 +163,9 @@ export default function Portfolio() {
       <ViewportGate id="work" rootMargin="400px" minHeight="100vh">
         <WorkSection />
       </ViewportGate>
-      <section id="contact" className={styles.contact} aria-labelledby="contact-title">
-        <div className={styles.contactSheet}>
-        <header className={styles.contactHeader}>
-          <span>04 / CONTACT</span>
-          <a href="#home" aria-label="Back to top">BACK TO TOP ↑</a>
-        </header>
-        <h2 id="contact-title" className={styles.contactTitle}>CONTACT <em>ME.</em></h2>
-        <div className={styles.contactDirectory}>
-          <p>Hizkia Dustin<br /><span>UI/UX &amp; frontend</span></p>
-          <div>
-            {museumExhibits.flatMap(exhibit => exhibit.rows).filter(row => row.href).map(row => (
-              <a key={row.href} href={row.href} target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
-                <strong>{row.title}</strong><span>{row.handle}</span><i aria-hidden="true">↗</i>
-              </a>
-            ))}
-          </div>
-        </div>
-        </div>
-      </section>
+      <ViewportGate id="contact" rootMargin="600px" minHeight="320svh">
+        <ContactRoom />
+      </ViewportGate>
       <dialog className={styles.dialog} ref={dialog} onClick={(event) => {
         if (event.target === event.currentTarget) dialog.current.close();
       }}>

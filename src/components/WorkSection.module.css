@@ -14,51 +14,8 @@
   overflow: hidden;
   isolation: isolate;
   background: var(--work-bg);
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .work {
-      z-index: 1;
-      background: transparent;
-      pointer-events: none;
-      view-timeline-name: --work-departure;
-    }
-    .work[data-webgl='ready'] .stage {
-      pointer-events: auto;
-      background: transparent;
-      animation: passThrough linear forwards;
-    }
-    .work[data-webgl='ready'] .blackPane { animation: leaveGalaxy linear forwards; }
-    .work[data-webgl='ready'] .blackPane:has([data-sky='ready']) {
-      background: transparent;
-      animation-name: none;
-    }
-    .work[data-webgl='ready'] .solidGlyph { animation: hideWholeGlyph step-start forwards; }
-    .work[data-webgl='ready'] .shard { animation: flyApart cubic-bezier(.45,.04,.78,.55) forwards; }
-    .work[data-webgl='ready'] :is(.stage, .blackPane, .solidGlyph, .shard) {
-      animation-timeline: --work-departure;
-      animation-range: exit 0% exit 100%;
-    }
-  }
-}
-
-@keyframes passThrough {
-  from { transform: translateY(0); pointer-events: none; }
-  to { transform: translateY(100svh); pointer-events: none; visibility: hidden; }
-}
-@keyframes leaveGalaxy {
-  0%, 9% { opacity: 1; }
-  82%, 100% { opacity: 0; }
-}
-@keyframes hideWholeGlyph { to { visibility: hidden; } }
-@keyframes flyApart {
-  0%, 7% { visibility: visible; transform: perspective(96vh) translate3d(0,0,0); }
-  100% {
-    visibility: visible;
-    transform: perspective(96vh) translate3d(var(--fly-x), var(--fly-y), var(--fly-z))
-      rotateY(var(--spin)) rotateZ(var(--spin));
-  }
+  /* Set by ContactRoom while it fades in: Work recedes into the computer screen (0.96 = HANDOFF_SCALE). */
+  transform: scale(calc(1 - .04 * var(--work-handoff, 0)));
 }
 
 .track {
@@ -146,27 +103,6 @@
 }
 
 .letters span[data-layer='front'] { z-index: 5; }
-.solidGlyph, .shard { font: inherit; }
-.shard {
-  position: absolute;
-  inset: 0;
-  visibility: hidden;
-  transform-style: preserve-3d;
-  color: transparent;
-  text-shadow: none;
-}
-.shard::before, .shard::after {
-  position: absolute;
-  inset: 0;
-  content: attr(data-glyph);
-  clip-path: var(--cut);
-}
-.shard::before {
-  color: var(--shard-depth);
-  transform: translate3d(.018em,.03em,-.019em);
-}
-.shard::after { color: var(--work-ink); }
-
 .enter {
   position: absolute;
   bottom: 32px;

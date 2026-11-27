@@ -32,6 +32,10 @@ export default function PageLoader() {
     const timers = new Set();
     const progress = { value: 0 };
 
+    // The loader always reveals the top of the page. Restoring a deep scroll position on refresh would
+    // land inside sections whose 3D scenes have not mounted yet (a bare red page).
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (!window.location.hash) window.scrollTo(0, 0);
     root.style.overflow = "hidden";
     if (content) content.inert = true;
 

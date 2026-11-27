@@ -7,7 +7,8 @@ export function sampleProjectSequence(progress) {
     intro: MathUtils.clamp(progress / WORK_INTRO_END, 0, 1),
     gallery: MathUtils.clamp((progress - WORK_INTRO_END) / (GALLERY_END - WORK_INTRO_END), 0, 1),
     exit: MathUtils.smootherstep(progress, GALLERY_END, 0.95),
-    gather: MathUtils.smootherstep(progress, GALLERY_END + 0.02, 0.985),
+    // Finish early so WORK holds still before the contact room takes over its final viewport.
+    gather: MathUtils.smootherstep(progress, GALLERY_END + 0.02, 0.955),
   };
 }
 

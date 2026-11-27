@@ -44,3 +44,10 @@ my-video/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local agent / IDE
+.claude/
+
+# 3D raw source binaries (keep exported .glb in public/assets/)
+*.blend
+*.blend1
