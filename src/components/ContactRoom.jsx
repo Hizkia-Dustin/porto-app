@@ -7,7 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { contact, whatsappHref } from "../data/contact.mjs";
 import { BLINDS, FOCUS, LIGHTS, SCREEN_CENTER, handoffCamera, sampleContactRoom } from "../lib/contactRoom.mjs";
-import { bindSceneTheme } from "../lib/sceneTheme";
+import { getTheme, subscribeTheme } from "../lib/theme";
 import { playSfx } from "../lib/sound";
 import styles from "./ContactRoom.module.css";
 
@@ -27,6 +27,21 @@ const HOTSPOTS = {
 // Wall pieces slide toward the viewer on hover; desk pieces lift up.
 const ON_WALL = new Set(["hit_poster_instagram", "hit_poster_github"]);
 const HOVER_GLOW = new THREE.Color("#b00024");
+
+// Same textured room, two moods. Dark theme = night room (oxblood walls, lamp + red screen glow).
+// Light theme = day room: clay walls and fog that meet the clay page, a bright window, softer lamp.
+const ROOM_THEME = {
+  dark: {
+    clear: "#160000", fog: "#160000", wall: "#2c1416", exposure: 1.05,
+    lamp: 6, window: 55, windowColor: LIGHTS.window.color, rim: 1.1,
+    ambient: 0.6, sky: "#ffe2d6", ground: "#1e1412", fill: 0.35, fillColor: "#ffc8c0", glow: 0.6,
+  },
+  light: {
+    clear: "#cfc5b8", fog: "#cfc5b8", wall: "#b3a393", exposure: 1.12,
+    lamp: 3.5, window: 95, windowColor: "#fff0dc", rim: 0.9,
+    ambient: 1.5, sky: "#fff6ee", ground: "#8f8274", fill: 0.9, fillColor: "#fff1e6", glow: 0.15,
+  },
+};
 
 const CREDITS = [
   ["Stylized Workplace", "SantyFrow", "https://sketchfab.com/3d-models/stylized-workplace-0860a86d4d644b2184e301bab28b5267"],
@@ -79,7 +94,7 @@ function drawMonitor(ctx, w, h, workOpacity) {
   // Phase 2: a terminal prompt that invites the email click.
   ctx.save();
   ctx.globalAlpha = 1 - workOpacity;
-  ctx.fillStyle = "rgba(244, 12, 63, 0.06)";
+  ctx.fillStyle = `rgba(${css.getPropertyValue("--accent-rgb").trim() || "255, 45, 90"}, 0.06)`;
   for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 2);
   ctx.fillStyle = ink;
   ctx.font = `400 ${h * 0.075}px ${cssFont("--font-mono", "monospace")}`;
@@ -331,6 +346,32 @@ export default function ContactRoom() {
     const phoneScreen = makeScreen(256, 572);
     let lastScreenText = -1;
     let lastPulse = -1;
+    let roomRoot = null;
+
+    function applyTheme() {
+      const t = ROOM_THEME[getTheme()];
+      renderer.setClearColor(t.clear, 1);
+      renderer.toneMappingExposure = t.exposure;
+      scene.fog.color.set(t.fog);
+      base.lamp = t.lamp;
+      base.window = t.window;
+      base.rim = t.rim;
+      base.ambient = t.ambient;
+      windowLight.color.set(t.windowColor);
+      ambient.color.set(t.sky);
+      ambient.groundColor.set(t.ground);
+      fill.color.set(t.fillColor);
+      fill.intensity = t.fill;
+      screenGlow.intensity = t.glow;
+      // Hover copies keep the material name, so they repaint too.
+      roomRoot?.traverse((o) => {
+        if (!o.isMesh) return;
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.name === "base") m.color.set(t.wall); });
+      });
+      lastScreenText = -1; // redraw the monitor in the new palette
+      wake();
+    }
+    applyTheme();
 
     new GLTFLoader().load(`${ROOM}/room.glb?v=${ROOM_VERSION}`, (gltf) => {
       if (disposed) return;
@@ -347,8 +388,6 @@ export default function ContactRoom() {
             m.transparent = false;
             m.depthWrite = true;
             m.opacity = 1;
-            // Calmer walls than the Blender bake: deep, low-saturation oxblood instead of bright red.
-            if (m.name === "base") m.color.set("#2c1416");
             disposables.push(m);
             if (m.map) disposables.push(m.map);
           });
@@ -412,7 +451,10 @@ export default function ContactRoom() {
       }
       phone = room.getObjectByName("hit_phone");
 
-      unbindTheme = bindSceneTheme(scene, renderer, { darkBackground: "#160000", invalidate: wake, reink: false });
+      // Walls are painted per theme (calmer than the Blender bake in both): see ROOM_THEME.
+      roomRoot = room;
+      unbindTheme = subscribeTheme(applyTheme);
+      applyTheme();
       root.dataset.webgl = "ready";
       setStatus("ready");
       wake();
@@ -706,8 +748,8 @@ export default function ContactRoom() {
 
         {/* Keyboard / screen-reader access only; the room itself is the visible UI. */}
         <nav className={styles.srNav} aria-label="Contact channels">
-          {channels.map(([name, label]) => (
-            <button key={name} type="button" className="cursor-target" data-cursor-label={label} onClick={() => run(name)}>
+          {channels.map(([name, label], i) => (
+            <button key={name} type="button" className="cursor-target" data-cursor-label={label} data-index={String(i + 1).padStart(2, "0")} onClick={() => run(name)}>
               {label}
             </button>
           ))}
