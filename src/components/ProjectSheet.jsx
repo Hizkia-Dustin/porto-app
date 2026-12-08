@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { projects } from "../data/projects.mjs";
+import { playSfx } from "../lib/sound";
 import styles from "./ProjectSheet.module.css";
 
 // Exhibit sheet: the clicked project's image on the left, an exhibit-label style sheet on the right.
@@ -17,9 +18,10 @@ export default function ProjectSheet({ index, onClose, onNavigate }) {
   // Play the exit sequence (the entrance in reverse) before unmounting.
   const requestClose = useCallback(() => {
     if (leaving) return;
+    playSfx("zoom-whoosh", { rate: 0.92 });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { onClose(); return; }
     setLeaving(true);
-    leaveTimer.current = setTimeout(onClose, 760);
+    leaveTimer.current = setTimeout(onClose, 1000);
   }, [leaving, onClose]);
   useEffect(() => () => clearTimeout(leaveTimer.current), []);
 
@@ -39,6 +41,11 @@ export default function ProjectSheet({ index, onClose, onNavigate }) {
   }, [requestClose, leaving, onNavigate]);
 
   const number = `${project.id} / ${String(total).padStart(2, "0")}`;
+  // Each word keeps its letters together on wrap; start = the letter index the word begins at (stagger delay).
+  const titleWords = project.title.split(" ").reduce((list, word) => {
+    const previous = list.at(-1);
+    return [...list, { word, start: previous ? previous.start + previous.word.length + 1 : 0 }];
+  }, []);
   const rows = [
     ["STACK", project.stack?.length ? project.stack.join(" · ") : "—"],
     ["ROLE", project.role || "—"],
@@ -47,6 +54,8 @@ export default function ProjectSheet({ index, onClose, onNavigate }) {
 
   return (
     <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="project-sheet-title" data-leaving={leaving || undefined} onClick={requestClose}>
+      {/* Neon-style WORK that flickers on behind the sheet while it closes. */}
+      <div className={styles.ghostWord} aria-hidden="true">WORK</div>
       <div className={styles.layout} onClick={(event) => event.stopPropagation()}>
         {/* key={index} replays the entrance for each project; the nav below stays mounted to keep focus. */}
         <figure className={styles.figure} key={`figure-${index}`}>
@@ -66,20 +75,13 @@ export default function ProjectSheet({ index, onClose, onNavigate }) {
           <div className={styles.copy} key={`copy-${index}`}>
           <p className={styles.eyebrow}><span>{number}</span>{project.category}</p>
           <h3 id="project-sheet-title" className={styles.title} aria-label={project.title} style={{ "--n": project.title.length }}>
-            {(() => {
-              let offset = 0;
-              return project.title.split(" ").map((word, wordIndex) => {
-                const start = offset;
-                offset += word.length + 1;
-                return (
-                  <span key={wordIndex} className={styles.word} aria-hidden="true">
-                    {[...word].map((char, i) => (
-                      <span key={i} className={styles.char} style={{ "--i": start + i }}>{char}</span>
-                    ))}
-                  </span>
-                );
-              });
-            })()}
+            {titleWords.map(({ word, start }, wordIndex) => (
+              <span key={wordIndex} className={styles.word} aria-hidden="true">
+                {[...word].map((char, i) => (
+                  <span key={i} className={styles.char} style={{ "--i": start + i }}>{char}</span>
+                ))}
+              </span>
+            ))}
           </h3>
           <i className={styles.rule} aria-hidden="true" />
           <p className={styles.description}>{project.description}</p>
@@ -106,7 +108,7 @@ export default function ProjectSheet({ index, onClose, onNavigate }) {
             <button type="button" className="cursor-target" onClick={() => onNavigate(-1)} aria-label="Previous project">←</button>
             <span>{number}</span>
             <button type="button" className="cursor-target" onClick={() => onNavigate(1)} aria-label="Next project">→</button>
-            <button type="button" ref={closeRef} className={`${styles.close} cursor-target`} onClick={requestClose} data-cursor-label="CLOSE">CLOSE <kbd>ESC</kbd></button>
+            <button type="button" ref={closeRef} className={`${styles.close} cursor-target`} onClick={requestClose} data-cursor-label="CLOSE" data-sfx="custom">CLOSE <kbd>ESC</kbd></button>
           </nav>
         </article>
       </div>

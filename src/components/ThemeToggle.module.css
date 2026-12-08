@@ -6,6 +6,8 @@
   height: 100%;
   padding: 0;
   border: 0;
+  /* Dividers come from the cells themselves so every line in the header is the same 1px. */
+  border-left: 1px solid var(--ink);
   border-right: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
   border-radius: 0;

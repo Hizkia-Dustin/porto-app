@@ -8,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { contact, whatsappHref } from "../data/contact.mjs";
 import { BLINDS, FOCUS, LIGHTS, SCREEN_CENTER, handoffCamera, sampleContactRoom } from "../lib/contactRoom.mjs";
 import { bindSceneTheme } from "../lib/sceneTheme";
+import { playSfx } from "../lib/sound";
 import styles from "./ContactRoom.module.css";
 
 const ROOM = "/assets/contact-room";
@@ -190,16 +191,20 @@ export default function ContactRoom() {
   }
 
   function run(name) {
-    if (name === "hit_phone") return open("hit_phone");
-    if (name === "hit_envelope") return open("hit_envelope");
-    if (name === "hit_computer") return copyEmail();
+    if (name === "hit_phone") { playSfx("phone-buzz"); return open("hit_phone"); }
+    if (name === "hit_envelope") { playSfx("envelope-open"); return open("hit_envelope"); }
+    if (name === "hit_computer") { playSfx("crt-beep"); return copyEmail(); }
     if (name === "hit_lamp") {
+      playSfx("lamp-switch");
       lampRef.current = !lampRef.current;
       flash(lampRef.current ? "Lampu on" : "Lampu off");
       return;
     }
     const social = { hit_poster_instagram: contact.instagram, hit_poster_linkedin: contact.linkedin, hit_poster_github: contact.github }[name];
-    if (social) window.open(social.href, "_blank", "noopener,noreferrer");
+    if (social) {
+      playSfx("ui-click");
+      window.open(social.href, "_blank", "noopener,noreferrer");
+    }
   }
   useEffect(() => { actionRef.current = run; });
 
@@ -458,6 +463,9 @@ export default function ContactRoom() {
     function setHovered(next) {
       if (next === hovered) return;
       hovered = next;
+      if (hovered) {
+        playSfx(hovered.name === "hit_phone" ? "phone-buzz" : "ui-hover");
+      }
       stage.style.cursor = hovered ? "pointer" : "";
     }
 

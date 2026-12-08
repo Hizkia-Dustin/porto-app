@@ -12,6 +12,7 @@ import { createAboutParticles } from "../lib/aboutParticles.mjs";
 import { createAboutLighting } from "../lib/aboutLighting.mjs";
 import { addArchiveFurniture } from "../lib/aboutSculpture.mjs";
 import { addMuseumPeople } from "../lib/aboutPeople.mjs";
+import { playSfx } from "../lib/sound";
 import { bindSceneTheme } from "../lib/sceneTheme";
 import styles from "./Portfolio.module.css";
 
@@ -70,6 +71,9 @@ export default function AboutAtrium() {
   const lenis = useLenis();
 
   function handleZoomLeaf(target) {
+    if (Boolean(target) !== Boolean(zoomedLeafRef.current) || (target && zoomedLeafRef.current && (target.exhibitIndex !== zoomedLeafRef.current.exhibitIndex || target.leafIndex !== zoomedLeafRef.current.leafIndex))) {
+      playSfx("zoom-whoosh");
+    }
     setZoomedLeaf(target);
     zoomedLeafRef.current = target;
     if (target) {
@@ -920,6 +924,7 @@ export default function AboutAtrium() {
               handleZoomLeaf(isThisZoomed ? null : { exhibitIndex: i, leafIndex });
             }}
             data-cursor-label={isThisZoomed ? "ZOOM OUT" : "BACA"}
+            data-sfx="custom"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
@@ -968,6 +973,7 @@ export default function AboutAtrium() {
               handleZoomLeaf(null);
             }}
             data-cursor-label="TUTUP"
+            data-sfx="custom"
             aria-label="Zoom out kembali ke ruangan"
           >
             <ZoomOut size={15} aria-hidden="true" />

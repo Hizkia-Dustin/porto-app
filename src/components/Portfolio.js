@@ -8,6 +8,7 @@ import ViewportGate from "./ViewportGate";
 import { useLenis } from "lenis/react";
 import styles from "./Portfolio.module.css";
 import ThemeToggle from "./ThemeToggle";
+import SoundToggle from "./SoundToggle";
 import { useTheme } from "../lib/theme";
 
 const Topography = dynamic(() => import("./Topography"), { ssr: false });
@@ -109,6 +110,7 @@ export default function Portfolio() {
             ))}
           </div>
           <ThemeToggle />
+          <SoundToggle />
           <nav className={styles.nav} aria-label="Main navigation">
             <a className="cursor-target" href="#about" data-cursor-label="ABOUT">ABOUT</a>
             <a className="cursor-target" href="#work" onClick={event => { if (lenis && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); lenis.scrollTo("#work", { duration: 1.5 }); history.replaceState(null, "", "#work"); } }} data-cursor-label="WORK">WORK</a>

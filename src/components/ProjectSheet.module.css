@@ -119,7 +119,35 @@
 .close kbd { margin-left: 8px; font: inherit; opacity: .55; }
 
 /* ---- Exit: the entrance in reverse, outermost details first, the scrim last. */
-.sheet[data-leaving] { pointer-events: none; animation: fadeOut 320ms 440ms ease both; }
+.sheet[data-leaving] { pointer-events: none; animation: fadeOut 380ms 620ms ease both; }
+/* Big WORK behind the sheet: dark until the exit, then it flickers on like a neon sign. */
+.ghostWord {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  font: 400 34svh/1 WorkDisplay, Impact, sans-serif;
+  letter-spacing: .18em;
+  padding-left: .18em;
+  color: var(--accent);
+  text-shadow: .018em .03em 0 var(--work-depth), 0 0 40px rgba(var(--accent-rgb), .45);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.layout { position: relative; z-index: 1; }
+.sheet[data-leaving] .ghostWord { animation: neonFlicker 760ms 120ms steps(1, end) both; }
+@keyframes neonFlicker {
+  0% { opacity: 0; }
+  8% { opacity: .85; }
+  12% { opacity: .1; }
+  20% { opacity: .7; }
+  24% { opacity: 0; }
+  34% { opacity: .95; }
+  40% { opacity: .35; }
+  48%, 100% { opacity: 1; }
+}
 .sheet[data-leaving] .actions { animation: sinkOut 260ms 0ms cubic-bezier(.55, 0, .75, .2) both; }
 .sheet[data-leaving] .insight { animation: sinkOut 300ms 40ms cubic-bezier(.55, 0, .75, .2) both; }
 .sheet[data-leaving] .facts div { animation: sinkOut 280ms cubic-bezier(.55, 0, .75, .2) both; animation-delay: calc(90ms + (2 - var(--row)) * 45ms); }
@@ -144,6 +172,7 @@
 @keyframes charRise { from { transform: translateY(115%) rotate(7deg); } }
 @keyframes draw { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) {
+  .ghostWord { display: none; }
   .sheet, .figure, .image, .eyebrow, .char, .rule, .description, .facts div, .insight, .actions { animation: none; }
   .figure { clip-path: none; }
   .image { transform: none; }

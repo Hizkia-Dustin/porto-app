@@ -14,6 +14,7 @@ export default function WorkProjects({ ref, stripRef, active, onSelect }) {
             type="button"
             className={`${styles.projectCard} cursor-target`}
             data-cursor-label="OPEN"
+            data-sfx="custom"
             data-active={index === active}
             aria-pressed={index === active}
             aria-label={`Buka detail ${project.title} — ${project.category}`}

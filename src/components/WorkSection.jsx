@@ -17,6 +17,7 @@ import styles from "./WorkSection.module.css";
 import { bindSceneTheme } from "../lib/sceneTheme";
 import { useTheme } from "../lib/theme";
 import { createTunnelCards } from "../lib/tunnelCards";
+import { playSfx } from "../lib/sound";
 
 const MARQUEE_COPIES = 16;
 
@@ -50,6 +51,7 @@ export default function WorkSection() {
   // Exhibit sheet: open on card click, freeze the scroll journey while it is up.
   function openSheet(index) {
     if (stageRef.current) stageRef.current.scrollLeft = 0;
+    playSfx("zoom-whoosh");
     selectProject(index);
     setSheetIndex(index);
   }
@@ -214,6 +216,7 @@ export default function WorkSection() {
       event.preventDefault();
       stage.setPointerCapture?.(event.pointerId);
       stage.style.cursor = "grabbing";
+      playSfx("card-grab");
       wake();
     };
     const handleGrabMove = (event) => {
@@ -222,9 +225,12 @@ export default function WorkSection() {
       stage.style.cursor = tunnelLive() && tunnelCards.hover(ndc, camera) ? "grab" : "";
     };
     const handleGrabUp = (event) => {
-      if (!tunnelCards.pointerUp()) return;
+      const thrown = tunnelCards.pointerUp();
+      if (!thrown) return;
       stage.releasePointerCapture?.(event.pointerId);
       stage.style.cursor = "grab";
+      const rate = 0.9 + Math.min(thrown.speed || 0, 22) / 22 * 0.32;
+      playSfx("card-throw", { rate });
       wake();
     };
     stage.addEventListener("pointerdown", handleGrabDown);
@@ -269,10 +275,16 @@ export default function WorkSection() {
         card.style.setProperty("--image-shift", `${motion.matches ? 0 : offset * -3}%`);
       });
 
+      // While the gallery is up, WORK stays at full colour but drops behind the cards (never on top of them).
+      const galleryUp = projectOpacity * (1 - sequence.exit);
+      const lettersVisible = 1;
+      if (galleryUp > 0.05) stage.dataset.gallery = "true";
+      else delete stage.dataset.gallery;
       letters.forEach((letter, index) => {
         const position = sampleWorkLetter(Math.floor(index / LETTER_COPIES), index % LETTER_COPIES, sequence.intro + sequence.gallery * 1.4, state.cameraZ, motion.matches, sequence.gather);
-        letter.style.opacity = String(position.opacity);
-        if (!position.opacity) return;
+        const opacity = position.opacity * lettersVisible;
+        letter.style.opacity = String(opacity);
+        if (!opacity) return;
         letter.style.transform = `translate(-50%, -50%) translate3d(${viewportWidth / 2 + position.x * viewportHeight}px, ${viewportHeight / 2 + position.y * viewportHeight}px, 0) scale(${position.size / 0.32})`;
       });
 

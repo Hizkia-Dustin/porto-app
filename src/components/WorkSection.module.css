@@ -116,6 +116,8 @@
 }
 
 .letters span[data-layer='front'] { z-index: 5; }
+/* Gallery up: every letter drops behind the project cards (gallery is z-index 4). */
+.stage[data-gallery] .letters span[data-layer='front'] { z-index: 2; }
 .enter {
   position: absolute;
   bottom: 32px;
@@ -203,9 +205,10 @@
 }
 .projectMeta { padding-top: 13px; }
 .projectTitle {
-  background: var(--galaxy-bg);
-  /* Project name + subtitle stay in the accent red in both themes. */
-  color: var(--accent);
+  background: #0b0807;
+  /* Project name + subtitle stay crisp red on black in both themes. */
+  color: #ff2d5a;
+  padding: 5px 10px;
   font-family: ui-monospace, Consolas, monospace;
   display: flex;
   align-items: baseline;
@@ -214,7 +217,7 @@
   text-transform: uppercase;
   font-size: 11px;
   line-height: 1.4;
-  text-shadow: var(--work-title-shadow);
+  text-shadow: 0 1px 5px #000;
 }
 .projectTitle h3 { margin: 0; font: inherit; letter-spacing: .035em; }
 .projectTitle > span { font-size: 10px; letter-spacing: .06em; }

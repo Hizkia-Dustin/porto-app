@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { playSfx } from '../lib/sound';
 import './Topography.css';
 
 const FOV = 0.32;
@@ -1435,6 +1436,9 @@ const Topography = ({
       } else if (s.clickEffect === 'pulse') {
         if (pulses.length >= MAX_PULSES) pulses.shift();
         pulses.push({ x: hit.x, z: hit.z, age: 0 });
+        if (!(event.target instanceof Element && event.target.closest('a, button, [role="button"]'))) {
+          playSfx('topo-pulse');
+        }
       }
     };
 

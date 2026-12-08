@@ -476,7 +476,7 @@ export function createTunnelCards(scene, invalidate) {
       grabbed.mode = "thrown";
       grabbed.thrownFor = 0;
       grabbed = null;
-      return true;
+      return { speed };
     },
 
     /** Hover test for the cursor; also brightens the card's outline. */

@@ -29,7 +29,7 @@
   flex: 0 0 100px;
   height: 100px;
   display: grid;
-  grid-template-columns: 105px 703px 46px 44px 542px;
+  grid-template-columns: 105px 703px 46px 44px 44px 498px;
   border-bottom: 1px solid var(--ink);
 }
 .headerLines {

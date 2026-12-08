@@ -4,6 +4,7 @@ import { Moon, Sun } from "lucide-react";
 import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { setTheme, useTheme } from "../lib/theme";
+import { playSfx } from "../lib/sound";
 import styles from "./ThemeToggle.module.css";
 
 export default function ThemeToggle() {
@@ -13,6 +14,7 @@ export default function ThemeToggle() {
   const label = light ? "Aktifkan dark mode" : "Aktifkan light mode";
   async function switchTheme() {
     if (switching.current) return;
+    playSfx("theme-toggle");
     const next = light ? "dark" : "light";
     if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setTheme(next);
@@ -32,6 +34,7 @@ export default function ThemeToggle() {
   }
   return (
     <button className={`${styles.toggle} cursor-target`} type="button"
+      data-sfx="custom"
       aria-label={label} title={label} data-cursor-label={light ? "DARK" : "LIGHT"}
       onClick={switchTheme}>
       {light ? <Moon size={23} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Sun size={23} aria-hidden="true" />}
