@@ -32,7 +32,7 @@ export default function WorkProjects({ ref, stripRef, active, onSelect }) {
                 src={project.image}
                 alt=""
                 fill
-                sizes="40vw"
+                sizes="(max-width: 768px) 84vw, 40vw"
                 loading="eager"
                 className={styles.projectImage}
                 style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}

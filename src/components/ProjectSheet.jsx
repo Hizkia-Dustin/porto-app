@@ -53,7 +53,7 @@ export default function ProjectSheet({ index, onClose, onNavigate }) {
   ];
 
   return (
-    <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="project-sheet-title" data-leaving={leaving || undefined} onClick={requestClose}>
+    <div className={styles.sheet} data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="project-sheet-title" data-leaving={leaving || undefined} onClick={requestClose}>
       {/* Neon-style WORK that flickers on behind the sheet while it closes. */}
       <div className={styles.ghostWord} aria-hidden="true">WORK</div>
       <div className={styles.layout} onClick={(event) => event.stopPropagation()}>
@@ -63,7 +63,7 @@ export default function ProjectSheet({ index, onClose, onNavigate }) {
             src={project.image}
             alt={`Preview ${project.title}`}
             fill
-            sizes="52vw"
+            sizes="(max-width: 900px) 92vw, 52vw"
             className={styles.image}
             style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
             priority

@@ -181,6 +181,7 @@ export default function WorkSection() {
 
     let viewportWidth = stage.clientWidth;
     let viewportHeight = stage.clientHeight;
+    let letterUnit = Math.min(viewportHeight, viewportWidth * 1.05);
     let cardCenters = [...strip.children].map(card => card.offsetLeft + card.offsetWidth / 2);
     let activeCard = -1;
     let progress = 0;
@@ -285,7 +286,7 @@ export default function WorkSection() {
         const opacity = position.opacity * lettersVisible;
         letter.style.opacity = String(opacity);
         if (!opacity) return;
-        letter.style.transform = `translate(-50%, -50%) translate3d(${viewportWidth / 2 + position.x * viewportHeight}px, ${viewportHeight / 2 + position.y * viewportHeight}px, 0) scale(${position.size / 0.32})`;
+        letter.style.transform = `translate(-50%, -50%) translate3d(${viewportWidth / 2 + position.x * letterUnit}px, ${viewportHeight / 2 + position.y * letterUnit}px, 0) scale(${position.size / 0.32})`;
       });
 
       mouse.x = THREE.MathUtils.damp(mouse.x, mouse.targetX, 8, dt);
@@ -330,11 +331,16 @@ export default function WorkSection() {
       const height = canvas.clientHeight;
       viewportWidth = width;
       viewportHeight = height;
-      if (lettersRef.current) lettersRef.current.style.fontSize = `${height * 0.32}px`;
+      letterUnit = Math.min(height, width * 1.05);
+      if (lettersRef.current) lettersRef.current.style.fontSize = `${letterUnit * 0.32}px`;
       cardCenters = [...strip.children].map(card => card.offsetLeft + card.offsetWidth / 2);
       renderer.setSize(width, height, false);
       renderedCameraZ = null;
-      camera.aspect = width / Math.max(1, height);
+      const aspect = width / Math.max(1, height);
+      camera.aspect = aspect;
+      camera.fov = aspect < 1
+        ? Math.min(72, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(25)) * (1 / Math.max(aspect, 0.42)))))
+        : 50;
       camera.updateProjectionMatrix();
       trigger.refresh();
       wake();

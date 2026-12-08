@@ -504,8 +504,8 @@ export default function ContactRoom() {
       const y = (1 - bubbleAnchor.y) / 2 * h;
       // Lead the label away from the nearest edge so it never leaves the viewport,
       // and drop it below the object when the raised label would run into the corner title.
-      const side = x > w - 320 ? "left" : "right";
-      const lead = 64;
+      const lead = w < 640 ? 36 : 64;
+      const side = w < 640 ? (x > w * 0.5 ? "left" : "right") : (x > w - 320 ? "left" : "right");
       const labelLeft = side === "right" ? x + lead : x - lead - 280;
       const raised = { left: labelLeft, right: labelLeft + 280, top: y - lead - 100, bottom: y - lead };
       const title = titleRef.current;
@@ -531,6 +531,8 @@ export default function ContactRoom() {
       const focus = focusName ? FOCUS[focusName] : null;
       view.focus = THREE.MathUtils.damp(view.focus, focus ? 1 : 0, motion.matches ? 60 : 5, dt);
       if (focus) { view.pos.fromArray(focus.pos); view.look.fromArray(focus.look); }
+      const aspect = camera.aspect;
+      const portraitFactor = aspect < 0.85 ? THREE.MathUtils.clamp((0.85 - aspect) / 0.4, 0, 1) : 0;
       if (handoff < 1 && progress <= 0) {
         // Still sliding over Work: track the shrinking Work frame so the two images stay aligned.
         const hand = handoffCamera(handoff);
@@ -539,8 +541,17 @@ export default function ContactRoom() {
       } else {
         camera.position.fromArray(state.pos).lerp(view.pos, view.focus);
         look.fromArray(state.look).lerp(view.look, view.focus);
+        if (portraitFactor > 0 && state.zoom > 0) {
+          camera.position.z += 1.35 * portraitFactor * state.zoom * (1 - view.focus);
+        }
       }
-      camera.fov = state.fov;
+      if (aspect < 1 && state.zoom > 0) {
+        const safeAspect = Math.max(aspect, 0.42);
+        const wideFov = Math.min(72, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(state.fov / 2)) * (1.05 / safeAspect))));
+        camera.fov = THREE.MathUtils.lerp(state.fov, wideFov, state.zoom * (1 - view.focus * 0.45));
+      } else {
+        camera.fov = state.fov;
+      }
       camera.updateProjectionMatrix();
       camera.lookAt(look);
 
@@ -569,6 +580,7 @@ export default function ContactRoom() {
 
       setHovered(state.interactive && !focusName && pointer.x < 2 ? pick() : null);
       updateBubble(state.interactive && !focusName ? hovered : null);
+      stage.dataset.interactive = state.interactive && !focusName ? "true" : "false";
       if (titleRef.current) {
         titleRef.current.style.opacity = String(focusName ? 0 : Math.min(1, state.titleOpacity * 3));
         // Letters rise in once the room is revealed, and sink again when scrolling back to the screen.
@@ -708,7 +720,7 @@ export default function ContactRoom() {
         </nav>
 
         {panel === "hit_phone" && (
-          <div className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="wa-title">
+          <div className={styles.panel} data-lenis-prevent role="dialog" aria-modal="false" aria-labelledby="wa-title">
             <div className={styles.phoneUi}>
               <header>
                 <span className={styles.avatar}>HZ</span>
@@ -730,7 +742,7 @@ export default function ContactRoom() {
         )}
 
         {panel === "hit_envelope" && (
-          <div className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="mail-title">
+          <div className={styles.panel} data-lenis-prevent role="dialog" aria-modal="false" aria-labelledby="mail-title">
             <form className={styles.letter} onSubmit={submitForm} noValidate>
               <span className={styles.stamp}>HZ</span>
               <h3 id="mail-title">Kirim pesan.</h3>

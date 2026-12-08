@@ -32,12 +32,13 @@
 }
 
 .identity {
-  inset: 28px 3vw auto;
+  inset: max(20px, env(safe-area-inset-top)) max(16px, 3vw) auto;
   display: flex;
   justify-content: space-between;
+  gap: 12px;
 }
 
-.caption { bottom: 32px; left: 3vw; }
+.caption { bottom: max(24px, env(safe-area-inset-bottom)); left: max(16px, 3vw); max-width: 56vw; }
 
 .mark {
   position: absolute;
@@ -108,6 +109,21 @@
 }
 
 @keyframes failOpen { to { visibility: hidden; pointer-events: none; } }
+
+@media (max-width: 640px) {
+  .mark {
+    width: clamp(160px, 46vw, 260px);
+    height: clamp(160px, 46vw, 260px);
+  }
+  .slice span {
+    font-size: clamp(160px, 46vw, 260px);
+  }
+  .counterMask {
+    bottom: max(20px, env(safe-area-inset-bottom));
+    right: max(16px, 3vw);
+    font-size: clamp(28px, 8vw, 44px);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .mark { display: none; }

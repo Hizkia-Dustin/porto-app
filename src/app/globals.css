@@ -3,9 +3,13 @@
 @source "../components/";
 
 /* Colour tokens live in theme.css (imported from layout.js). */
+:root { --target-size: 24px; }
+@media (pointer: coarse), (max-width: 768px) {
+  :root { --target-size: 44px; }
+}
 * { box-sizing: border-box; }
-html { min-width: 1000px; }
-body { margin: 0; background: var(--surface); font-family: var(--font-mono), monospace; -webkit-font-smoothing: antialiased; }
+html { width: 100%; overflow-x: clip; }
+body { margin: 0; background: var(--surface); font-family: var(--font-mono), monospace; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }

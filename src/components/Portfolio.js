@@ -45,7 +45,8 @@ export default function Portfolio() {
   useEffect(() => {
     const element = hero.current;
     const observer = new ResizeObserver(([entry]) => {
-      element.style.setProperty("--hero-scale", entry.contentRect.width / 1440);
+      const width = entry.contentRect.width;
+      element.style.setProperty("--hero-scale", width < 1024 ? "1" : String(width / 1440));
     });
     observer.observe(element);
     return () => observer.disconnect();

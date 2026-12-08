@@ -233,3 +233,53 @@
   .projectCard { transform: translateY(var(--card-y)); will-change: auto; }
   .projectImage { transform: none; transition: none; }
 }
+
+@media (max-width: 768px) {
+  .marquee {
+    height: 28px;
+  }
+  .marqueeTrack span {
+    font-size: 15px;
+    line-height: 26px;
+  }
+  .chapter {
+    left: 16px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .enter {
+    left: 16px;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--target-size);
+    padding: 12px 16px;
+    font-size: 11px;
+  }
+  .enter span {
+    margin-left: 12px;
+  }
+  .projectStrip {
+    gap: 8vw;
+  }
+  .projectCard {
+    width: min(82vw, 340px);
+    transform: translateY(calc(var(--card-y) * 0.35)) perspective(1200px) rotateY(var(--orbit-angle, 0deg)) rotate(calc(var(--card-angle) * 0.5)) scale(var(--orbit-scale, 1));
+  }
+  .projectPreview {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+  .projectTitle {
+    padding: 7px 10px;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+  .projectTitle > span {
+    font-size: 9.5px;
+  }
+}

@@ -58,3 +58,16 @@ button.button:focus-visible { outline: 2px solid var(--ink); outline-offset: -5p
 }
 .button[data-on="true"] .label { color: var(--accent); }
 button.button:hover .label { color: inherit; }
+
+@media (max-width: 1023px) {
+  .button.button {
+    grid-column: 4;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    gap: 4px;
+    border-right: 0;
+  }
+}

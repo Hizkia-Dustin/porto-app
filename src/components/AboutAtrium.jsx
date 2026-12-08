@@ -674,6 +674,7 @@ export default function AboutAtrium() {
       const panelCorners = [[294, 223, 9.29], [731, 251, 10.59], [731, 752, 10.59], [294, 780, 9.29]].map(p => world(...p));
 
       let width = 1, height = 1, frame = 0, visible = false;
+      let baseFov = FOV, zoomFov = FOV;
       let targetX = 0, targetY = 0, lastTime = 0, entered = false;
       let travel = 0;
       let zoomAmount = 0;
@@ -702,6 +703,12 @@ export default function AboutAtrium() {
           zoomAmount = targetZoomAmount;
         }
 
+        const desiredFov = THREE.MathUtils.lerp(baseFov, zoomFov, zoomAmount);
+        if (Math.abs(camera.fov - desiredFov) > 0.01) {
+          camera.fov = desiredFov;
+          camera.updateProjectionMatrix();
+        }
+
         if (activeZoom && gallery[activeZoom.exhibitIndex]?.zoomTargets[activeZoom.leafIndex]) {
           currentZoomTarget = gallery[activeZoom.exhibitIndex].zoomTargets[activeZoom.leafIndex];
           lastExhibitIndex = activeZoom.exhibitIndex;
@@ -710,6 +717,13 @@ export default function AboutAtrium() {
 
         const scrollCam = leg.camera.getPoint(legTravel);
         const scrollLook = leg.look.getPoint(legTravel);
+
+        // On narrow portrait viewports, bias Stop 0 framing gently toward the profile card.
+        if (camera.aspect < 0.88) {
+          const portraitFactor = THREE.MathUtils.clamp((0.88 - camera.aspect) / 0.42, 0, 1);
+          const profileFocus = Math.max(1 - THREE.MathUtils.smoothstep(travel, 0.05, 0.35), THREE.MathUtils.smoothstep(travel, 6.65, 7));
+          scrollLook.x -= 1.35 * portraitFactor * profileFocus;
+        }
 
         // Continuous mouse parallax blending (zero snapping on zoom in or out)
         const parallaxWeight = (motion.matches ? 0 : Math.max(0, 1 - travel)) * (1 - zoomAmount);
@@ -780,7 +794,17 @@ export default function AboutAtrium() {
         width = stage.clientWidth;
         height = stage.clientHeight;
         renderer.setSize(width, height, false);
-        camera.aspect = width / height;
+        const aspect = width / Math.max(1, height);
+        camera.aspect = aspect;
+        if (aspect < 0.88) {
+          const safeAspect = Math.max(aspect, 0.38);
+          baseFov = Math.min(74, THREE.MathUtils.radToDeg(2 * Math.atan(HALF_HEIGHT * (0.88 / safeAspect))));
+          zoomFov = Math.min(54, THREE.MathUtils.radToDeg(2 * Math.atan(HALF_HEIGHT * (0.62 / safeAspect))));
+        } else {
+          baseFov = FOV;
+          zoomFov = FOV;
+        }
+        camera.fov = THREE.MathUtils.lerp(baseFov, zoomFov, zoomAmount);
         camera.updateProjectionMatrix();
         wake();
       };
@@ -809,15 +833,16 @@ export default function AboutAtrium() {
       const observer = new ResizeObserver(resize);
       observer.observe(stage);
       intersection.observe(section);
-      section.addEventListener("pointermove", move, { passive: true });
-      section.addEventListener("pointerleave", leave);
-      section.addEventListener("click", (e) => {
+      const onSectionClick = (e) => {
         if (!e.target.closest("." + styles.museumPanel) && !e.target.closest("." + styles.zoomControls) && zoomedLeafRef.current) {
           handleZoomLeaf(null);
         } else {
           triggerShuffle();
         }
-      });
+      };
+      section.addEventListener("pointermove", move, { passive: true });
+      section.addEventListener("pointerleave", leave);
+      section.addEventListener("click", onSectionClick);
       section.addEventListener("pointerenter", triggerShuffle);
       document.addEventListener("visibilitychange", wake);
       window.addEventListener("scroll", wake, { passive: true });
@@ -831,7 +856,20 @@ export default function AboutAtrium() {
           }
         }
       };
+      let touchStartY = 0;
+      const onTouchStart = (e) => {
+        touchStartY = e.touches[0]?.clientY ?? 0;
+      };
+      const onTouchMove = (e) => {
+        if (!zoomedLeafRef.current) return;
+        const currentY = e.touches[0]?.clientY ?? touchStartY;
+        if (Math.abs(currentY - touchStartY) > 60) {
+          handleZoomLeaf(null);
+        }
+      };
       window.addEventListener("wheel", onWheel, { passive: true });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: true });
       const unbindTheme = bindSceneTheme(scene, renderer, { darkBackground: ROOM_BG, invalidate: wake });
       resize();
       camera.updateMatrixWorld();
@@ -844,11 +882,13 @@ export default function AboutAtrium() {
         intersection.disconnect();
         section.removeEventListener("pointermove", move);
         section.removeEventListener("pointerleave", leave);
-        section.removeEventListener("click", triggerShuffle);
+        section.removeEventListener("click", onSectionClick);
         section.removeEventListener("pointerenter", triggerShuffle);
         document.removeEventListener("visibilitychange", wake);
         window.removeEventListener("scroll", wake);
         window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
         scene.traverse(object => object.geometry?.dispose());
         textures.forEach(texture => texture.dispose());
         materials.forEach(value => value.dispose());
