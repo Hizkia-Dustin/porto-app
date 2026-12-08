@@ -245,6 +245,9 @@
   transform: translateY(-50%);
   animation: panelIn 420ms cubic-bezier(.22, 1, .36, 1) both;
 }
+.panel:focus { outline: none; }
+/* While a panel is open the channel list never shows, not even its keyboard (:focus-within) version. */
+.stage[data-panel="open"] .srNav { display: none; }
 @keyframes panelIn { from { opacity: 0; transform: translate(24px, -50%); } }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } }
 
@@ -457,17 +460,32 @@
     isolation: isolate;
     animation: indexIn 520ms cubic-bezier(.22, 1, .36, 1) both;
   }
-  .stage[data-interactive="true"] .srNav::before {
-    position: fixed;
-    z-index: -1;
+  /* Edge-to-edge scrims on the stage (not inside the animated list, whose transform would clip them
+     into a box): the top one dissolves the wall edge under the title, the bottom one seats the list. */
+  .stage::before,
+  .stage::after {
+    position: absolute;
+    z-index: 2;
     left: 0;
     right: 0;
-    bottom: 0;
-    height: 260px;
     content: "";
-    background: linear-gradient(to top, rgba(var(--cr-shade), .88), rgba(var(--cr-shade), .55) 45%, rgba(var(--cr-shade), 0));
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 420ms ease;
   }
+  .stage::before {
+    top: 0;
+    height: 30%;
+    background: linear-gradient(to bottom, rgba(var(--cr-shade), .92), rgba(var(--cr-shade), .6) 45%, rgba(var(--cr-shade), 0));
+  }
+  .stage::after {
+    bottom: 0;
+    height: 44%;
+    background: linear-gradient(to top, rgba(var(--cr-shade), .95), rgba(var(--cr-shade), .8) 48%, rgba(var(--cr-shade), 0));
+  }
+  .stage[data-interactive="true"]::before,
+  .stage[data-interactive="true"]::after { opacity: 1; }
+  .escHint { display: none; }
   .stage[data-interactive="true"] .srNav button,
   .contact[data-status="fallback"] .srNav button {
     display: flex;
@@ -497,8 +515,8 @@
   .contact[data-status="fallback"] .srNav button::after {
     margin-left: auto;
     content: "↗";
-    font: 500 .7rem/1 var(--font-mono), monospace;
-    opacity: .55;
+    font: 500 .8rem/1 var(--font-mono), monospace;
+    opacity: .8;
   }
   .stage[data-interactive="true"] .srNav button:active,
   .stage[data-interactive="true"] .srNav button:focus-visible {

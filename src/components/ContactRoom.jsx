@@ -173,6 +173,7 @@ export default function ContactRoom() {
   const lampRef = useRef(true);
   const actionRef = useRef(() => {});
   const toastTimer = useRef(0);
+  const panelRef = useRef(null);
   const [panel, setPanel] = useState(null);
   const [toast, setToast] = useState("");
   const [status, setStatus] = useState("loading");
@@ -237,6 +238,12 @@ export default function ContactRoom() {
     const body = encodeURIComponent(form.message.trim());
     window.location.assign(`mailto:${contact.email}?subject=${subject}&body=${body}`);
   }
+
+  // Move focus into the opened panel. Otherwise it stays on the tapped channel button, and the
+  // keyboard (:focus-within) version of the channel list pops up over the panel.
+  useEffect(() => {
+    if (panel) panelRef.current?.focus({ preventScroll: true });
+  }, [panel]);
 
   useEffect(() => {
     const onKey = (event) => { if (event.key === "Escape") close(); };
@@ -594,6 +601,16 @@ export default function ContactRoom() {
       } else {
         camera.fov = state.fov;
       }
+      // Portrait: the widened view leaves an empty band above the room. Shift the frame so the room
+      // sits right under the corner title and the floor below takes the channel list.
+      const lift = portraitFactor * state.zoom * (1 - view.focus) * 0.16;
+      if (lift > 0.001) {
+        const vw = canvas.clientWidth;
+        const vh = canvas.clientHeight;
+        camera.setViewOffset(vw, vh, 0, vh * lift, vw, vh);
+      } else if (camera.view?.enabled) {
+        camera.clearViewOffset();
+      }
       camera.updateProjectionMatrix();
       camera.lookAt(look);
 
@@ -723,7 +740,7 @@ export default function ContactRoom() {
 
   return (
     <section id="contact" className={styles.contact} ref={rootRef} aria-labelledby="contact-title" data-status={status}>
-      <div className={styles.stage} ref={stageRef}>
+      <div className={styles.stage} ref={stageRef} data-panel={panel ? "open" : "closed"}>
         <canvas className={styles.canvas} ref={canvasRef} aria-hidden="true" />
         {/* Section marker, pure typography in the top-left corner. */}
         <h2 id="contact-title" className={styles.title} ref={titleRef} data-in="false" aria-label="Contact me">
@@ -762,7 +779,7 @@ export default function ContactRoom() {
         </nav>
 
         {panel === "hit_phone" && (
-          <div className={styles.panel} data-lenis-prevent role="dialog" aria-modal="false" aria-labelledby="wa-title">
+          <div className={styles.panel} ref={panelRef} tabIndex={-1} data-lenis-prevent role="dialog" aria-modal="false" aria-labelledby="wa-title">
             <div className={styles.phoneUi}>
               <header>
                 <span className={styles.avatar}>HZ</span>
@@ -778,13 +795,13 @@ export default function ContactRoom() {
               ) : (
                 <p className={styles.missing}>Nomor WhatsApp belum diisi.</p>
               )}
-              <button type="button" className={`${styles.back} cursor-target`} onClick={close}>← KEMBALI (ESC)</button>
+              <button type="button" className={`${styles.back} cursor-target`} onClick={close}>← KEMBALI<span className={styles.escHint}>&nbsp;(ESC)</span></button>
             </div>
           </div>
         )}
 
         {panel === "hit_envelope" && (
-          <div className={styles.panel} data-lenis-prevent role="dialog" aria-modal="false" aria-labelledby="mail-title">
+          <div className={styles.panel} ref={panelRef} tabIndex={-1} data-lenis-prevent role="dialog" aria-modal="false" aria-labelledby="mail-title">
             <form className={styles.letter} onSubmit={submitForm} noValidate>
               <span className={styles.stamp}>HZ</span>
               <h3 id="mail-title">Kirim pesan.</h3>
