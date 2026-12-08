@@ -1,0 +1,150 @@
+/* Exhibit sheet over the Work tunnel. Typography + hairlines only, theme tokens from theme.css. */
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 7svh 4vw;
+  color: var(--ink);
+  /* Feathered shade instead of a hard box: the tunnel stays faintly visible at the edges. */
+  background:
+    radial-gradient(ellipse 85% 80% at 50% 50%, rgba(var(--surface-rgb), .985), rgba(var(--surface-rgb), .9) 70%, rgba(var(--surface-rgb), .72));
+  /* Blur what remains of the gallery so nothing competes with the copy. */
+  backdrop-filter: blur(10px);
+  animation: fadeIn 320ms ease both;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+  align-items: center;
+  gap: 4.5vw;
+  width: min(1320px, 100%);
+}
+
+.figure {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  clip-path: inset(0 100% 0 0);
+  animation: wipe 900ms 80ms cubic-bezier(.77, 0, .18, 1) both;
+}
+.image { object-fit: cover; transform: scale(1.12); animation: settle 1400ms 80ms cubic-bezier(.22, 1, .36, 1) both; }
+.figure figcaption {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font: 500 .62rem/1 var(--font-mono), monospace;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #f3e9e2;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .7);
+}
+
+.copy { display: grid; gap: 18px; min-width: 0; }
+.eyebrow {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  font: 500 .7rem/1 var(--font-mono), monospace;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  animation: fadeUp 500ms 260ms ease both;
+}
+.eyebrow span { color: var(--ink); opacity: .7; }
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .28em;
+  margin: 0;
+  overflow: hidden;
+  padding-bottom: .06em;
+  font: 400 clamp(2.6rem, 4.6vw, 5rem)/.92 var(--font-bagke), sans-serif;
+  letter-spacing: -.015em;
+}
+.word { display: inline-flex; white-space: nowrap; }
+.char { display: inline-block; animation: charRise 700ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(300ms + var(--i) * 28ms); }
+.rule { display: block; height: 1px; background: var(--accent); transform-origin: left; animation: draw 700ms 520ms cubic-bezier(.22, 1, .36, 1) both; }
+.description { margin: 0; max-width: 46ch; font: 400 1.18rem/1.45 Georgia, serif; animation: fadeUp 600ms 600ms ease both; }
+
+.facts { display: grid; margin: 0; }
+.facts div {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(var(--accent-rgb), .35);
+  animation: fadeUp 500ms ease both;
+  animation-delay: calc(680ms + var(--row) * 70ms);
+}
+.facts div:last-child { border-bottom: 1px solid rgba(var(--accent-rgb), .35); }
+.facts dt { font: 500 .64rem/1.6 var(--font-mono), monospace; letter-spacing: .2em; color: var(--accent); }
+.facts dd { margin: 0; font: 500 .82rem/1.5 var(--font-mono), monospace; letter-spacing: .04em; }
+
+.insight { display: grid; gap: 8px; animation: fadeUp 600ms 900ms ease both; }
+.insight h4 { margin: 0; font: 500 .64rem/1 var(--font-mono), monospace; letter-spacing: .24em; color: var(--accent); }
+.insight blockquote {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--accent);
+  font: italic 400 1.25rem/1.4 Georgia, serif;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+  font: 500 .7rem/1 var(--font-mono), monospace;
+  letter-spacing: .16em;
+  animation: fadeUp 500ms 1000ms ease both;
+}
+.actions a, .actions button {
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.actions a { color: var(--accent); margin-right: 10px; }
+.actions a:hover, .actions button:hover, .actions a:focus-visible, .actions button:focus-visible { color: var(--accent); outline: none; }
+.actions span { opacity: .6; }
+.close { margin-left: auto; }
+.close kbd { margin-left: 8px; font: inherit; opacity: .55; }
+
+/* ---- Exit: the entrance in reverse, outermost details first, the scrim last. */
+.sheet[data-leaving] { pointer-events: none; animation: fadeOut 320ms 440ms ease both; }
+.sheet[data-leaving] .actions { animation: sinkOut 260ms 0ms cubic-bezier(.55, 0, .75, .2) both; }
+.sheet[data-leaving] .insight { animation: sinkOut 300ms 40ms cubic-bezier(.55, 0, .75, .2) both; }
+.sheet[data-leaving] .facts div { animation: sinkOut 280ms cubic-bezier(.55, 0, .75, .2) both; animation-delay: calc(90ms + (2 - var(--row)) * 45ms); }
+.sheet[data-leaving] .description { animation: sinkOut 300ms 180ms cubic-bezier(.55, 0, .75, .2) both; }
+.sheet[data-leaving] .eyebrow { animation: sinkOut 300ms 240ms cubic-bezier(.55, 0, .75, .2) both; }
+.sheet[data-leaving] .rule { transform-origin: right; animation: undraw 420ms 160ms cubic-bezier(.77, 0, .18, 1) both; }
+.sheet[data-leaving] .char { animation: charSink 420ms cubic-bezier(.55, 0, .75, .2) both; animation-delay: calc(140ms + (var(--n) - var(--i)) * 16ms); }
+.sheet[data-leaving] .figure { animation: wipeOut 620ms 120ms cubic-bezier(.77, 0, .18, 1) both; }
+.sheet[data-leaving] .image { animation: shrink 620ms 120ms cubic-bezier(.77, 0, .18, 1) both; }
+
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes sinkOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(14px); } }
+@keyframes undraw { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes charSink { from { transform: none; } to { transform: translateY(115%) rotate(-7deg); } }
+@keyframes wipeOut { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
+@keyframes shrink { from { transform: scale(1); } to { transform: scale(1.08) translateX(-3%); } }
+
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } }
+@keyframes wipe { to { clip-path: inset(0 0 0 0); } }
+@keyframes settle { to { transform: scale(1); } }
+@keyframes charRise { from { transform: translateY(115%) rotate(7deg); } }
+@keyframes draw { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .sheet, .figure, .image, .eyebrow, .char, .rule, .description, .facts div, .insight, .actions { animation: none; }
+  .figure { clip-path: none; }
+  .image { transform: none; }
+}

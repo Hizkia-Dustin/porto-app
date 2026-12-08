@@ -17,8 +17,11 @@ import styles from "./Portfolio.module.css";
 
 const WIDTH = 1487;
 const HEIGHT = 1058;
-const RED = "#e20b3a";
+// Accent red for lines, type and highlights; the room itself is deep oxblood (see globals.css).
+const RED = "#ff2d5a";
 const INK = "#101413";
+const ROOM = "#2a0a0f";
+const ROOM_BG = "#120d0c";
 const FOV = 42;
 const HALF_HEIGHT = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 
@@ -113,7 +116,7 @@ export default function AboutAtrium() {
         return;
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
-      renderer.setClearColor(RED, 1);
+      renderer.setClearColor(ROOM_BG, 1);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(FOV, WIDTH / HEIGHT, 0.1, 100);
@@ -127,21 +130,21 @@ export default function AboutAtrium() {
       scene.add(particles.points);
       materials.add(particles.points.material);
 
-      function material(color = RED, map = null) {
+      function material(color = ROOM, map = null) {
         const value = new THREE.MeshBasicMaterial({ color: map ? "#ffffff" : color, map, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
         lighting.illuminate(value);
         materials.add(value);
         return value;
       }
       const red = material();
-      const sideRed = material("#8e0a29");
-      const ceilingRed = material("#b21339");
-      const ceilingRim = material("#780c29");
-      const ceilingReveal = material("#4e101e");
-      const leftWallRed = material("#bf0b33");
-      const rightWallRed = material("#ca0c36");
+      const sideRed = material("#1e080b");
+      const ceilingRed = material("#24090d");
+      const ceilingRim = material("#1a0609");
+      const ceilingReveal = material("#120507");
+      const leftWallRed = material("#2e0b11");
+      const rightWallRed = material("#330c13");
       const black = material(INK);
-      const edge = new THREE.LineBasicMaterial({ color: INK });
+      const edge = new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: 0.38 });
       materials.add(edge);
 
       // Soft contact shadows conform to the sloped floor without shadow-map cost.
@@ -206,20 +209,21 @@ export default function AboutAtrium() {
         const scaleY = 1022 / (glyphHeight || 1);
 
         function drawText(txt) {
-          ctx.fillStyle = RED;
+          // Oxblood slab with cream letters: no large saturated red field.
+          ctx.fillStyle = "#3a0d14";
           ctx.fillRect(0, 0, 512, 1024);
           ctx.font = '800px "AtriumDisplay", sans-serif';
           ctx.save();
           ctx.translate(9, 1);
           ctx.scale(scaleX, scaleY);
-          ctx.fillStyle = INK;
+          ctx.fillStyle = "#d8c6bb"; // muted cream: legible without glare at this size
           ctx.fillText(txt, bounds.actualBoundingBoxLeft, bounds.actualBoundingBoxAscent);
           ctx.restore();
           texture.needsUpdate = true;
         }
 
         drawText(finalText);
-        face(coords, material(RED, texture));
+        face(coords, material(ROOM, texture));
 
         const ctrl = {
           finalText,
@@ -338,6 +342,8 @@ export default function AboutAtrium() {
         metal: material("#303835"),
         accent: material(RED),
       };
+      // People keep their own colours when the light theme re-inks the room.
+      Object.values(figurePalette).forEach(m => { m.userData.keepColor = true; });
       addArchiveFurniture(scene, museumExhibits[0], figurePalette, contactShadow);
       addMuseumPeople(scene, codeTotem.target, designTotem.target, museumExhibits, figurePalette, contactShadow);
       const stackCorners = codeTotem.corners;
@@ -349,7 +355,7 @@ export default function AboutAtrium() {
         ctx.font = '13px monospace';
         ctx.fillText(`${exhibit.eyebrow} / 0${leafIndex + 1}`, 28, 44);
 
-        ctx.strokeStyle = "rgba(226, 11, 58, 0.35)";
+        ctx.strokeStyle = "rgba(255, 45, 90, 0.35)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(28, 56);
@@ -395,10 +401,10 @@ export default function AboutAtrium() {
           ctx.fillText(exhibit.title, 28, 235, 344);
 
           ctx.font = '11px monospace';
-          ctx.fillStyle = "rgba(226, 11, 58, 0.85)";
+          ctx.fillStyle = "rgba(255, 45, 90, 0.85)";
           ctx.fillText(exhibit.category || "PERSONAL ARCHIVE", 28, 265, 344);
 
-          ctx.strokeStyle = "rgba(226, 11, 58, 0.35)";
+          ctx.strokeStyle = "rgba(255, 45, 90, 0.35)";
           ctx.beginPath();
           ctx.moveTo(28, 282);
           ctx.lineTo(372, 282);
@@ -415,20 +421,20 @@ export default function AboutAtrium() {
             ctx.fillText(`0${leafIndex}`, 28, 115);
 
             ctx.font = '11px monospace';
-            ctx.fillStyle = "rgba(226, 11, 58, 0.85)";
+            ctx.fillStyle = "rgba(255, 45, 90, 0.85)";
             ctx.fillText(row.tag || row.role.toUpperCase(), 28, 138, 344);
 
             ctx.fillStyle = RED;
             ctx.font = '400 34px "Times New Roman", serif';
             const titleEndY = wrap(row.title, 28, 180, 344, 38, 2);
 
-            ctx.strokeStyle = "rgba(226, 11, 58, 0.35)";
+            ctx.strokeStyle = "rgba(255, 45, 90, 0.35)";
             ctx.beginPath();
             ctx.moveTo(28, titleEndY + 14);
             ctx.lineTo(372, titleEndY + 14);
             ctx.stroke();
 
-            ctx.fillStyle = "rgba(226, 11, 58, 0.9)";
+            ctx.fillStyle = "rgba(255, 45, 90, 0.9)";
             ctx.font = '500 13px monospace';
             ctx.fillText(row.role, 28, titleEndY + 36, 344);
 
@@ -445,14 +451,14 @@ export default function AboutAtrium() {
           }
         }
 
-        ctx.strokeStyle = "rgba(226, 11, 58, 0.35)";
+        ctx.strokeStyle = "rgba(255, 45, 90, 0.35)";
         ctx.beginPath();
         ctx.moveTo(28, 600);
         ctx.lineTo(372, 600);
         ctx.stroke();
 
         ctx.font = '11px monospace';
-        ctx.fillStyle = "rgba(226, 11, 58, 0.75)";
+        ctx.fillStyle = "rgba(255, 45, 90, 0.75)";
         ctx.fillText("HZ / PERSONAL ARCHIVE", 28, 622);
       }
 
@@ -822,7 +828,7 @@ export default function AboutAtrium() {
         }
       };
       window.addEventListener("wheel", onWheel, { passive: true });
-      const unbindTheme = bindSceneTheme(scene, renderer, { darkBackground: RED, invalidate: wake });
+      const unbindTheme = bindSceneTheme(scene, renderer, { darkBackground: ROOM_BG, invalidate: wake });
       resize();
       camera.updateMatrixWorld();
       projectPanel(copy, panelCorners, camera, width, height);

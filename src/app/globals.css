@@ -2,46 +2,7 @@
 @source "./";
 @source "../components/";
 
-:root {
-  color-scheme: dark;
-  --surface: #e20b3a;
-  --surface-rgb: 226, 11, 58;
-  --surface-accent: #f40c3f;
-  --ink: #15100e;
-  --contact-ink: #160000;
-  --work-bg: #101413;
-  --galaxy-bg: #160000;
-  --work-ink: #f40c3f;
-  --work-depth: #540000;
-  --shard-depth: #650520;
-  --work-copy: #edddd4;
-  --work-fallback: #ff5275;
-  --work-title-shadow: 0 1px 5px #000;
-  --light-wash: #ffd9bd40;
-  --light-edge: #ffb39818;
-  --light-rim: #ffcfb855;
-  background: var(--surface);
-  color: var(--ink);
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-  --surface: #fafafa;
-  --surface-rgb: 250, 250, 250;
-  --surface-accent: #fafafa;
-  --ink: #151515;
-  --contact-ink: #151515;
-  --work-bg: #fafafa;
-  --galaxy-bg: #fafafa;
-  --work-ink: #151515;
-  --work-depth: #a8a8a8;
-  --shard-depth: #767676;
-  --work-copy: #151515;
-  --work-fallback: #151515;
-  --work-title-shadow: none;
-  --light-wash: #ffffff40;
-  --light-edge: #ffffff18;
-  --light-rim: #ffffff55;
-}
+/* Colour tokens live in theme.css (imported from layout.js). */
 * { box-sizing: border-box; }
 html { min-width: 1000px; }
 body { margin: 0; background: var(--surface); font-family: var(--font-mono), monospace; -webkit-font-smoothing: antialiased; }

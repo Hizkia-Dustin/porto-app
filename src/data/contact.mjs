@@ -2,12 +2,12 @@
 // Leave a value empty ("") to show it as "belum diisi" instead of a broken link.
 export const contact = {
   // Email shown on the sticky note (click = copy).
-  email: "",
+  email: "hizkiadustin471@gmail.com",
   // WhatsApp number in international format without "+" or spaces, e.g. "6281234567890".
-  whatsapp: "",
+  whatsapp: "6282110039115",
   whatsappGreeting: "Halo Hizkia! Saya lihat portfolio kamu dan mau ngobrol soal project.",
-  instagram: { handle: "@hzkiaa_", href: "https://instagram.com/hzkiaa_" },
-  linkedin: { handle: "Hizkia Dustin", href: "https://linkedin.com/in/hizkia-dustin" },
+  instagram: { handle: "@hizkia_dst", href: "https://www.instagram.com/hizkia_dst/" },
+  linkedin: { handle: "Hizkia Dustin Sitepu", href: "https://www.linkedin.com/in/hizkia-dustin-sitepu-b77501312/" },
   github: { handle: "Hizkia-Dustin", href: "https://github.com/Hizkia-Dustin" },
 };
 

@@ -8,6 +8,8 @@ import { useLenis } from "lenis/react";
 import Galaxy from "./Galaxy";
 import WorkLetters from "./WorkLetters";
 import WorkProjects from "./WorkProjects";
+import ProjectSheet from "./ProjectSheet";
+import { projects } from "../data/projects.mjs";
 import { projectScrollProgress, projectTrackX, sampleProjectSequence, WORK_INTRO_END } from "../lib/workProjects.mjs";
 import { sampleWorkJourney } from "../lib/workJourney.mjs";
 import { LETTER_COPIES, sampleWorkLetter } from "../lib/workLetters.mjs";
@@ -15,6 +17,8 @@ import styles from "./WorkSection.module.css";
 import { bindSceneTheme } from "../lib/sceneTheme";
 import { useTheme } from "../lib/theme";
 import { createTunnelCards } from "../lib/tunnelCards";
+
+const MARQUEE_COPIES = 16;
 
 export default function WorkSection() {
   const light = useTheme() === "light";
@@ -27,7 +31,9 @@ export default function WorkSection() {
   const projectsRef = useRef(null);
   const stripRef = useRef(null);
   const [activeProject, setActiveProject] = useState(0);
+  const [sheetIndex, setSheetIndex] = useState(null);
   const lenis = useLenis();
+  const projectsKey = projects.map(p => `${p.id}:${p.image}:${p.imagePosition || ""}`).join("|");
 
   function selectProject(index) {
     const root = rootRef.current;
@@ -40,6 +46,26 @@ export default function WorkSection() {
     if (lenis) lenis.scrollTo(top, { duration: reducedMotion ? 0 : 1 });
     else window.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
   }
+
+  // Exhibit sheet: open on card click, freeze the scroll journey while it is up.
+  function openSheet(index) {
+    if (stageRef.current) stageRef.current.scrollLeft = 0;
+    selectProject(index);
+    setSheetIndex(index);
+  }
+  function closeSheet() {
+    const index = sheetIndex;
+    setSheetIndex(null);
+    requestAnimationFrame(() => stripRef.current?.children[index]?.focus({ preventScroll: true }));
+  }
+  function navigateSheet(step) {
+    setSheetIndex((current) => (current + step + projects.length) % projects.length);
+  }
+  useEffect(() => {
+    if (sheetIndex === null || !lenis) return;
+    lenis.stop();
+    return () => lenis.start();
+  }, [sheetIndex, lenis]);
 
   function enterWork(event) {
     event.preventDefault();
@@ -98,8 +124,9 @@ export default function WorkSection() {
       scene.add(new THREE.Mesh(g, material));
     }
 
-    const red = surface("#e20b3a");
-    const shade = surface("#cb1038");
+    // Dark walls carry the red as grid lines only (large red fields strained the eyes).
+    const red = surface("#1c0b0e");
+    const shade = surface("#160809");
     quad([[-12, 7.25, 9], [12, 7.25, 9], [12, 7.25, -46], [-12, 7.25, -46]], shade);
     quad([[-12, -7.25, 9], [12, -7.25, 9], [12, -7.25, -46], [-12, -7.25, -46]], red);
     quad([[-12, -7.25, 9], [-12, 7.25, 9], [-12, 7.25, -46], [-12, -7.25, -46]], red);
@@ -125,7 +152,7 @@ export default function WorkSection() {
 
     const gridGeometry = new THREE.BufferGeometry();
     gridGeometry.setAttribute("position", new THREE.Float32BufferAttribute(lines, 3));
-    const gridMaterial = new THREE.LineBasicMaterial({ color: "#101413", transparent: true, opacity: 0.64 });
+    const gridMaterial = new THREE.LineBasicMaterial({ color: "#ff2d5a", transparent: true, opacity: 0.32 });
     materials.push(gridMaterial);
     scene.add(new THREE.LineSegments(gridGeometry, gridMaterial));
 
@@ -159,6 +186,7 @@ export default function WorkSection() {
     let frame = 0;
     let lastTime = 0;
     let renderedCameraZ = null;
+    let tunnelLift = 0;
     let disposed = false;
     const playhead = { progress: 0 };
     const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
@@ -173,6 +201,36 @@ export default function WorkSection() {
       wake();
     };
     stage.addEventListener("pointermove", handlePointerMove);
+
+    // Grab & throw the flying project cards.
+    const toNdc = (event) => {
+      const rect = canvas.getBoundingClientRect();
+      return new THREE.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    };
+    const tunnelLive = () => tunnelLift < 0.5 && Number(canvas.style.opacity || 1) > 0.5;
+    const handleGrabDown = (event) => {
+      if (event.button !== 0 || !tunnelLive() || event.target.closest("a, button, article, [role='button']")) return;
+      if (!tunnelCards.pointerDown(toNdc(event), camera)) return;
+      event.preventDefault();
+      stage.setPointerCapture?.(event.pointerId);
+      stage.style.cursor = "grabbing";
+      wake();
+    };
+    const handleGrabMove = (event) => {
+      const ndc = toNdc(event);
+      if (tunnelCards.pointerMove(ndc, camera)) { wake(); return; }
+      stage.style.cursor = tunnelLive() && tunnelCards.hover(ndc, camera) ? "grab" : "";
+    };
+    const handleGrabUp = (event) => {
+      if (!tunnelCards.pointerUp()) return;
+      stage.releasePointerCapture?.(event.pointerId);
+      stage.style.cursor = "grab";
+      wake();
+    };
+    stage.addEventListener("pointerdown", handleGrabDown);
+    stage.addEventListener("pointermove", handleGrabMove);
+    stage.addEventListener("pointerup", handleGrabUp);
+    stage.addEventListener("pointercancel", handleGrabUp);
 
     const trigger = ScrollTrigger.create({
       trigger: root,
@@ -228,6 +286,7 @@ export default function WorkSection() {
       entry.inert = state.entryOpacity < 0.2;
 
       // Smooth upward lift: the work tunnel ascends, revealing the pristine black section
+      tunnelLift = state.lift;
       track.style.transform = `translate3d(0, ${(-state.lift * 100).toFixed(3)}vh, 0)`;
 
       if (state.lift < 0.999) {
@@ -259,7 +318,7 @@ export default function WorkSection() {
       const height = canvas.clientHeight;
       viewportWidth = width;
       viewportHeight = height;
-      lettersRef.current.style.fontSize = `${height * 0.32}px`;
+      if (lettersRef.current) lettersRef.current.style.fontSize = `${height * 0.32}px`;
       cardCenters = [...strip.children].map(card => card.offsetLeft + card.offsetWidth / 2);
       renderer.setSize(width, height, false);
       renderedCameraZ = null;
@@ -292,6 +351,10 @@ export default function WorkSection() {
 
     return () => {
       stage.removeEventListener("pointermove", handlePointerMove);
+      stage.removeEventListener("pointerdown", handleGrabDown);
+      stage.removeEventListener("pointermove", handleGrabMove);
+      stage.removeEventListener("pointerup", handleGrabUp);
+      stage.removeEventListener("pointercancel", handleGrabUp);
       unbindTheme();
       disposed = true;
       cancelAnimationFrame(frame);
@@ -305,22 +368,23 @@ export default function WorkSection() {
       materials.forEach(m => m.dispose());
       renderer.dispose();
     };
-  }, []);
+  }, [projectsKey]);
 
   return (
     <section id="work" className={styles.work} ref={rootRef} aria-label="Work — selected projects">
         {/* The entrance sign stays in document flow while the camera moves inside. */}
         <div className={styles.marquee} aria-hidden="true">
-          <div>
-            {[0, 1, 2, 3].map(i => (
-              <span key={i}>I&apos;M STILL COOKING · THANKS FOR WATCHING · </span>
+          <div className={styles.marqueeTrack}>
+            {Array.from({ length: MARQUEE_COPIES }, (_, i) => (
+              <span key={i}>I&apos;M STILL COOKING · THANKS FOR WATCHING ·&nbsp;</span>
             ))}
           </div>
         </div>
 
-      <div className={styles.stage} ref={stageRef}>
+      <div className={styles.stage} ref={stageRef} data-sheet={sheetIndex !== null ? "open" : undefined}>
         <WorkLetters ref={lettersRef} />
-        <WorkProjects ref={projectsRef} stripRef={stripRef} active={activeProject} onSelect={selectProject} />
+        <WorkProjects ref={projectsRef} stripRef={stripRef} active={activeProject} onSelect={openSheet} />
+        {sheetIndex !== null && <ProjectSheet index={sheetIndex} onClose={closeSheet} onNavigate={navigateSheet} />}
         <div className={styles.track} ref={trackRef}>
           {/* Layer 1: 3D Red Wireframe Tunnel */}
           <div className={styles.tunnelPane}>
@@ -347,8 +411,8 @@ export default function WorkSection() {
               maxFps={30}
               transparent={false}
               lightMode={light}
-              backgroundColor={light ? "#fafafa" : "#160000"}
-              starColors={light ? ["#777777", "#aaaaaa", "#dddddd", "#999999"] : ["#f40c3f", "#a91a34", "#ff6683", "#843044"]}
+              backgroundColor={light ? "#cfc5b8" : "#0b0706"}
+              starColors={light ? ["#9c1128", "#a89c8e", "#bdb2a4", "#7a6f66"] : ["#ff2d5a", "#a91a34", "#ff6683", "#5a1a26"]}
               density={0.85}
               speed={0.55}
               starSpeed={0.3}

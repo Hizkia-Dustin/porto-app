@@ -288,7 +288,7 @@ export default function ContactRoom() {
     rim.position.fromArray(LIGHTS.rim.pos);
     rim.target.position.fromArray(LIGHTS.rim.target);
     scene.add(rim, rim.target);
-    const ambient = new THREE.HemisphereLight("#ffd6d0", "#3a0a10", 0.6);
+    const ambient = new THREE.HemisphereLight("#ffe2d6", "#1e1412", 0.6);
     scene.add(ambient);
     const screenGlow = new THREE.PointLight("#ff2a55", 0.6, 1.6, 2);
     screenGlow.position.set(SCREEN_CENTER[0], SCREEN_CENTER[1], SCREEN_CENTER[2] + 0.25);
@@ -342,6 +342,8 @@ export default function ContactRoom() {
             m.transparent = false;
             m.depthWrite = true;
             m.opacity = 1;
+            // Calmer walls than the Blender bake: deep, low-saturation oxblood instead of bright red.
+            if (m.name === "base") m.color.set("#2c1416");
             disposables.push(m);
             if (m.map) disposables.push(m.map);
           });
@@ -405,7 +407,7 @@ export default function ContactRoom() {
       }
       phone = room.getObjectByName("hit_phone");
 
-      unbindTheme = bindSceneTheme(scene, renderer, { darkBackground: "#160000", invalidate: wake });
+      unbindTheme = bindSceneTheme(scene, renderer, { darkBackground: "#160000", invalidate: wake, reink: false });
       root.dataset.webgl = "ready";
       setStatus("ready");
       wake();

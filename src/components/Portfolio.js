@@ -19,7 +19,7 @@ const ContactRoom = dynamic(() => import("./ContactRoom"), { ssr: false });
 const assets = "/assets/figma/red-hero";
 const socialLinks = {
   GitHub: "https://github.com/Hizkia-Dustin",
-  LinkedIn: "https://linkedin.com/in/hizkia-dustin",
+  LinkedIn: "https://www.linkedin.com/in/hizkia-dustin-sitepu-b77501312/",
 };
 
 function RollingFace({ children, icon = false }) {
@@ -68,7 +68,7 @@ export default function Portfolio() {
         padding={4}
         hoverDuration={0.2}
       />
-      <ScrollProgress position="both" color="#15100e" trackColor="rgba(21, 16, 14, 0.15)" thickness={3} />
+      <ScrollProgress position="both" color={light ? "#9c1128" : "#ff2d5a"} trackColor={light ? "rgba(38, 31, 29, 0.14)" : "rgba(243, 233, 226, 0.12)"} thickness={3} />
       <section className={styles.hero} ref={hero} aria-label="Portfolio introduction">
       <div className={styles.artboard}>
         <header className={styles.header}>
@@ -80,9 +80,15 @@ export default function Portfolio() {
             <div className={`${styles.pillCell} ${styles.introTop} cursor-target`} tabIndex={0} data-cursor-label="ROLE" aria-label="UI/UX enthusiast">
               <RollingFace>UI/UX ENTHUSIAST</RollingFace>
             </div>
-            <div className={`${styles.pillCell} ${styles.introBottom} cursor-target`} tabIndex={0} data-cursor-label="MOTTO" aria-label="Learn from everywhere">
-              <RollingFace>LEARN FROM EVERYWHERE</RollingFace>
-            </div>
+            <a
+              className={`${styles.pillCell} ${styles.introBottom} cursor-target`}
+              href="/CV-Hizkia-Dustin-Sitepu.pdf"
+              download="CV-Hizkia-Dustin-Sitepu.pdf"
+              data-cursor-label="PDF"
+              aria-label="Download CV Hizkia Dustin Sitepu (PDF)"
+            >
+              <RollingFace>DOWNLOAD CV</RollingFace>
+            </a>
           </div>
           <div className={styles.socials}>
             {[
@@ -113,7 +119,7 @@ export default function Portfolio() {
           <div className={styles.topography}>
             <Topography
               dpr={1.25}
-              color={light ? "#181818" : "#4f7cff"}
+              color={light ? "#9c1128" : "#ff2d5a"}
               lineCount={22}
               lineWidth={1.2}
               elevation={1}

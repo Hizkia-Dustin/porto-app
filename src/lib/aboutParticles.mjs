@@ -11,7 +11,7 @@ export function createAboutParticles() {
     const z = 2 - ((i * 0.754877666) % 1) * 38;
     const bottom = floorHeight(-z) + 0.8;
     positions.set([x, bottom + ((i * 0.41421356) % 1) * (5.5 - bottom), z], i * 3);
-    new Color(i % 3 === 0 ? "#e20b3a" : "#101413").toArray(colors, i * 3);
+    new Color(i % 3 === 0 ? "#ff2d5a" : "#4a1a22").toArray(colors, i * 3);
   }
   const origins = positions.slice();
   const geometry = new BufferGeometry();

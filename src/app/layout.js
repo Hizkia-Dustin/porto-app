@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import SmoothScroll from "@/components/SmoothScroll";
 import ThemeInit from "@/components/ThemeInit";
 import "./globals.css";
+import "./theme.css";
 
 const mono = IBM_Plex_Mono({
   variable: "--font-mono",

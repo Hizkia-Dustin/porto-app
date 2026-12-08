@@ -33,6 +33,7 @@
   border-bottom: 1px solid var(--ink);
 }
 .headerLines {
+  filter: var(--icon-filter);
   position: absolute;
   top: 0;
   left: 0;
@@ -45,9 +46,9 @@
   font-family: var(--font-bagke), sans-serif;
   font-size: 65.986px;
   line-height: normal;
-  color: #000;
+  color: var(--ink);
 }
-.intro { position: relative; color: #000; font-size: 32.084px; line-height: normal; white-space: nowrap; }
+.intro { position: relative; color: var(--ink); font-size: 32.084px; line-height: normal; white-space: nowrap; }
 .pillCell {
   --pill-roll: 64px;
   position: relative;
@@ -68,7 +69,7 @@
   padding: 0 19px;
 }
 .introTop { top: 0; justify-content: flex-start; }
-.introBottom { top: 50px; justify-content: flex-end; }
+.introBottom { top: 50px; justify-content: flex-end; cursor: pointer; }
 .pillFace {
   position: relative;
   z-index: 2;
@@ -85,7 +86,8 @@
   align-items: center;
   justify-content: inherit;
   padding: inherit;
-  color: #fff;
+  /* Accent fill with surface-coloured type: ~5:1 contrast in both themes. */
+  color: var(--surface);
   transform: translateY(var(--pill-roll));
   transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -94,7 +96,7 @@
   inset: 0;
   z-index: 1;
   border-radius: 0;
-  background: var(--ink);
+  background: var(--accent);
   pointer-events: none;
   transform: translateY(100%);
   transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -119,7 +121,8 @@
 }
 .socials img { display: block; }
 .pillIcon { width: 100%; height: 100%; justify-content: center; }
-.pillFaceAlt.pillIcon img { filter: invert(1); }
+.pillIcon img { filter: var(--icon-filter); }
+.pillFaceAlt.pillIcon img { filter: var(--icon-filter-alt); }
 .nav { display: flex; align-items: center; justify-content: space-around; padding: 0 24px; white-space: nowrap; font-size: 15.806px; line-height: normal; }
 .nav button { position: relative; }
 .nav button::after { position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: currentColor; content: ""; transform: scaleX(0); transform-origin: left; transition: transform 160ms ease; }
@@ -142,7 +145,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  mix-blend-mode: multiply;
+  /* screen lets the red lines glow on the dark base; multiply inks them onto paper. */
+  mix-blend-mode: var(--topo-blend);
 }
 .topographyShade {
   position: absolute;
@@ -153,11 +157,17 @@
     linear-gradient(90deg, rgba(var(--surface-rgb), .2) 0%, transparent 16%, transparent 84%, rgba(var(--surface-rgb), .2) 100%);
 }
 .marquee { position: relative; width: 100%; flex: 0 0 60px; overflow: hidden; display: flex; align-items: center; }
-.track { display: flex; width: max-content; padding-left: 8px; animation: marquee 42s linear infinite; }
+.track { display: flex; width: max-content; will-change: transform; }
 .marqueeGroup { display: flex; align-items: center; flex: none; gap: 8px; padding-right: 8px; font-size: 38px; font-weight: 500; line-height: 49px; white-space: nowrap; }
 .marqueeGroup i { flex: 0 0 11.91px; width: 11.91px; height: 11.91px; border-radius: 5.955px; background: var(--ink); transform: rotate(4deg); margin: 0 0.4px; }
 .marquee:hover .track, .marquee:focus .track { animation-play-state: paused; }
-@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .track { animation: marquee 42s linear infinite; }
+}
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
 .about {
   position: relative;
   width: 100%;
@@ -184,28 +194,28 @@
   left: 0;
   width: 500px;
   height: 620px;
-  color: #101413;
+  color: var(--ink);
   transform-origin: 0 0;
   will-change: transform;
 }
-.aboutIndex { width: 84%; padding: 12px 38px; background: #101413; color: var(--surface); font-size: 13px; line-height: 16px; letter-spacing: 0.22em; }
+.aboutIndex { width: 84%; padding: 12px 38px; background: var(--panel); color: var(--panel-ink); font-size: 13px; line-height: 16px; letter-spacing: 0.22em; }
 .aboutText { padding: 48px 38px 0; }
 .aboutLead { margin: 0; width: 126%; transform: scaleX(0.79); transform-origin: left top; font: 400 46px/1.12 "Times New Roman", serif; letter-spacing: -1.8px; }
 .aboutBody { margin: 44px 0 0; width: 126%; transform: scaleX(0.79); transform-origin: left top; font: 400 27px/1.2 "Times New Roman", serif; letter-spacing: -0.7px; }
-.about:not([data-webgl="ready"]) .aboutCopy { top: 20%; left: 20%; background: var(--surface); }
-.stackTotem { position: absolute; z-index: 2; top: 0; left: 0; width: 500px; height: 620px; padding: 24px 30px; transform-origin: 0 0; background: #101413; color: var(--surface); opacity: 0; will-change: transform; }
+.about:not([data-webgl="ready"]) .aboutCopy { top: 20%; left: 20%; background: var(--panel-ink); }
+.stackTotem { position: absolute; z-index: 2; top: 0; left: 0; width: 500px; height: 620px; padding: 24px 30px; transform-origin: 0 0; background: var(--panel); color: var(--panel-ink); opacity: 0; will-change: transform; }
 .stackIndex { margin: 0 0 20px; font-size: 13px; letter-spacing: .2em; }
 .stackTotem h3 { margin: 0; font: 400 112px/.86 "AtriumDisplay", Impact, sans-serif; letter-spacing: -.03em; }
 .stackIntro { margin: 22px 0; font: 26px/1.12 "Times New Roman", serif; }
 .stackTotem ul { margin: 0; padding: 0; list-style: none; }
-.stackTotem li { border-top: 1px solid rgba(var(--surface-rgb), .4); padding: 12px 0; }
+.stackTotem li { border-top: 1px solid rgba(var(--panel-ink-rgb), .4); padding: 12px 0; }
 .stackTotem li span { display: block; margin-bottom: 5px; font-size: 10px; letter-spacing: .18em; }
 .stackTotem li strong { font-size: 21px; font-weight: 400; }
 .stackFooter { margin: 16px 0 0; font-size: 10px; letter-spacing: .13em; }
-.roomNavigation { position: absolute; z-index: 4; bottom: 26px; left: 5%; width: 90%; display: flex; align-items: center; gap: 30px; padding: 13px 18px; color: var(--surface); background: #101413; font-size: 12px; letter-spacing: .13em; }
+.roomNavigation { position: absolute; z-index: 4; bottom: 26px; left: 5%; width: 90%; display: flex; align-items: center; gap: 30px; padding: 13px 18px; color: var(--panel-ink); background: var(--panel); font-size: 12px; letter-spacing: .13em; }
 .roomNavigation button { display: flex; align-items: center; gap: 18px; border: 0; padding: 4px; background: transparent; color: inherit; cursor: pointer; font-size: inherit; letter-spacing: inherit; }
-.roomProgress { flex: 1; height: 1px; background: rgba(var(--surface-rgb), .267); }
-.roomProgress i { display: block; width: 100%; height: 100%; transform: scaleX(var(--room-progress, 0)); transform-origin: left; background: var(--surface); }
+.roomProgress { flex: 1; height: 1px; background: rgba(var(--panel-ink-rgb), .267); }
+.roomProgress i { display: block; width: 100%; height: 100%; transform: scaleX(var(--room-progress, 0)); transform-origin: left; background: var(--panel-ink); }
 .designTotem h3 { font-size: 100px; }
 .designTotem li strong { font-size: 20px; }
 .roomBack svg { transform: rotate(180deg); }
@@ -233,14 +243,13 @@
 }
 .about[data-webgl="unavailable"] .roomNavigation { display: none; }
 
-.dialog { width: 520px; max-width: 80vw; padding: 28px; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); font: 16px/1.6 var(--font-mono), monospace; }
+.dialog { width: 520px; max-width: 80vw; padding: 28px; border: 1px solid var(--ink); background: var(--panel-ink); color: var(--ink); font: 16px/1.6 var(--font-mono), monospace; }
 .dialog::backdrop { background: rgba(21, 16, 14, .4); }
 .dialogHeading { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
 .dialogHeading h1 { margin: 0; font: 500 28px/1.2 var(--font-mono), monospace; text-transform: uppercase; }
 .dialogHeading button { padding: 0 8px; font-size: 30px; }
 .dialog p { margin: 24px 0 0; }
 @media (prefers-reduced-motion: reduce) {
-  .track { animation: none; }
   .pillFace, .pillFaceAlt, .pillFill, .nav button::after { transition: none; }
   .topography { pointer-events: none; }
 }
@@ -254,8 +263,8 @@
   height: 650px;
   padding: 26px 28px;
   transform-origin: 0 0;
-  background: #101413;
-  color: var(--surface);
+  background: var(--panel);
+  color: var(--panel-ink);
   opacity: 0;
   will-change: transform;
   display: flex;
@@ -269,26 +278,26 @@
   letter-spacing: 0.16em;
   font-family: var(--font-mono), monospace;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(var(--surface-rgb), .267);
+  border-bottom: 1px solid rgba(var(--panel-ink-rgb), .267);
 }
 .museumNumber {
   margin: 0 0 4px;
   font: 400 130px/0.88 "AtriumDisplay", Impact, sans-serif;
-  color: var(--surface);
+  color: var(--panel-ink);
   letter-spacing: -0.02em;
 }
 .museumPanel h3 {
   margin: 0 0 10px;
   font: 400 44px/0.95 "AtriumDisplay", Impact, sans-serif;
   letter-spacing: 0.02em;
-  color: var(--surface);
+  color: var(--panel-ink);
 }
 .museumCategory {
   margin: 0 0 14px;
   font-size: 11px;
   letter-spacing: 0.18em;
   font-family: var(--font-mono), monospace;
-  color: var(--surface);
+  color: var(--panel-ink);
   opacity: 0.85;
   text-transform: uppercase;
 }
@@ -296,14 +305,14 @@
   display: block;
   margin: 0 0 8px;
   font: 400 48px/1 "AtriumDisplay", Impact, sans-serif;
-  color: var(--surface);
+  color: var(--panel-ink);
 }
 .museumRoleTag {
   margin: 0 0 6px;
   font-size: 11px;
   letter-spacing: 0.18em;
   font-family: var(--font-mono), monospace;
-  color: var(--surface);
+  color: var(--panel-ink);
   opacity: 0.85;
   text-transform: uppercase;
 }
@@ -311,23 +320,23 @@
   margin: 0 0 10px;
   font: 400 34px/1.08 "Times New Roman", serif;
   letter-spacing: -0.8px;
-  color: var(--surface);
+  color: var(--panel-ink);
 }
 .museumRole {
   margin: 0 0 12px;
   font-size: 13px;
   font-family: var(--font-mono), monospace;
   line-height: 1.4;
-  color: var(--surface);
+  color: var(--panel-ink);
   font-weight: 500;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(var(--surface-rgb), .267);
+  border-bottom: 1px solid rgba(var(--panel-ink-rgb), .267);
 }
 .museumDescription {
   margin: 0 0 16px;
   font: 400 17px/1.34 "Times New Roman", serif;
   letter-spacing: -0.2px;
-  color: var(--surface);
+  color: var(--panel-ink);
   opacity: 0.95;
 }
 .museumAction {
@@ -338,18 +347,18 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 16px;
-  border: 1px solid var(--surface);
+  border: 1px solid var(--panel-ink);
   font-size: 12px;
   font-family: var(--font-mono), monospace;
   letter-spacing: 0.12em;
-  color: var(--surface);
+  color: var(--panel-ink);
   text-decoration: none;
   background: transparent;
   transition: background 0.2s ease, color 0.2s ease;
 }
 .museumAction:hover {
-  background: var(--surface);
-  color: #101413;
+  background: var(--panel-ink);
+  color: var(--panel);
 }
 .museumCaption {
   position: absolute;
@@ -358,11 +367,11 @@
   right: 28px;
   margin: 0;
   padding-top: 12px;
-  border-top: 1px solid rgba(var(--surface-rgb), .267);
+  border-top: 1px solid rgba(var(--panel-ink-rgb), .267);
   font-size: 11px;
   letter-spacing: 0.15em;
   font-family: var(--font-mono), monospace;
-  color: var(--surface);
+  color: var(--panel-ink);
   opacity: 0.75;
 }
 
@@ -377,11 +386,11 @@
   align-items: center;
   justify-content: center;
   background: rgba(16, 20, 19, 0.94);
-  border: 1px solid rgba(var(--surface-rgb), 0.55);
+  border: 1px solid rgba(var(--panel-ink-rgb), 0.55);
   border-radius: 9999px;
   padding: 4px;
   backdrop-filter: blur(12px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 16px rgba(var(--surface-rgb), 0.18);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 16px rgba(var(--panel-ink-rgb), 0.18);
   animation: zoomPillFadeDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: auto;
 }
@@ -395,7 +404,7 @@
   gap: 10px;
   border: none;
   background: transparent;
-  color: var(--surface);
+  color: var(--panel-ink);
   padding: 8px 22px;
   border-radius: 9999px;
   font-family: var(--font-mono), monospace;
@@ -406,26 +415,26 @@
   transition: background 0.18s ease, color 0.18s ease;
 }
 .zoomOutBtn:hover {
-  background: var(--surface);
-  color: #101413;
+  background: var(--panel-ink);
+  color: var(--panel);
 }
 .zoomHint {
   font-size: 10px;
   letter-spacing: 0.08em;
   padding: 2px 8px;
-  background: rgba(var(--surface-rgb), 0.2);
-  border: 1px solid rgba(var(--surface-rgb), 0.45);
+  background: rgba(var(--panel-ink-rgb), 0.2);
+  border: 1px solid rgba(var(--panel-ink-rgb), 0.45);
   border-radius: 9999px;
   margin-left: 2px;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 .zoomOutBtn:hover .zoomHint {
-  background: #101413;
-  color: var(--surface);
-  border-color: #101413;
+  background: var(--panel);
+  color: var(--panel-ink);
+  border-color: var(--panel);
 }
 .museumPanelZoomed {
-  box-shadow: 0 0 50px rgba(var(--surface-rgb), 0.45);
+  box-shadow: 0 0 50px rgba(var(--panel-ink-rgb), 0.45);
 }
 .stackTotem::after,
 .museumPanel::after {

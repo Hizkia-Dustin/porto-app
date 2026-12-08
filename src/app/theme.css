@@ -1,0 +1,62 @@
+/* Colour tokens, kept out of globals.css (Tailwind pipeline) so edits hot-reload reliably. */
+/* 60-30-10: a warm neutral base, deep oxblood support, and red only as the accent.
+   Large saturated red fields caused eye strain; red now carries lines, glows and highlights. */
+:root {
+  color-scheme: dark;
+  --surface: #120d0c;
+  --surface-rgb: 18, 13, 12;
+  --ink: #f3e9e2;
+  --accent: #ff2d5a;
+  --accent-rgb: 255, 45, 90;
+  --surface-accent: #ff2d5a;
+  --support: #2a0a0f;
+  --panel: #0b0807;
+  --panel-ink: #f3e9e2;
+  --panel-ink-rgb: 243, 233, 226;
+  --contact-ink: #f3e9e2;
+  --work-bg: #120d0c;
+  --galaxy-bg: #0b0706;
+  --work-ink: #ff2d5a;
+  --work-depth: #4a0d16;
+  --shard-depth: #4a0d16;
+  --work-copy: #f3e9e2;
+  --work-fallback: #ff5a78;
+  --work-title-shadow: 0 1px 5px #000;
+  --icon-filter: invert(1);
+  --icon-filter-alt: none;
+  --topo-blend: screen;
+  --light-wash: #ffd9bd40;
+  --light-edge: #ffb39818;
+  --light-rim: #ffcfb855;
+  background: var(--surface);
+  color: var(--ink);
+}
+:root[data-theme="light"] {
+  /* "Clay": a dimmed warm white (~62% luminance) so the light theme never glares. */
+  color-scheme: light;
+  --surface: #cfc5b8;
+  --surface-rgb: 207, 197, 184;
+  --ink: #261f1d;
+  --accent: #9c1128;
+  --accent-rgb: 156, 17, 40;
+  --surface-accent: #9c1128;
+  --support: #bdb2a4;
+  --panel: #261f1d;
+  --panel-ink: #e6ddd2;
+  --panel-ink-rgb: 230, 221, 210;
+  --contact-ink: #261f1d;
+  --work-bg: #cfc5b8;
+  --galaxy-bg: #cfc5b8;
+  --work-ink: #261f1d;
+  --work-depth: #bdb2a4;
+  --shard-depth: #a89c8e;
+  --work-copy: #261f1d;
+  --work-fallback: #9c1128;
+  --work-title-shadow: none;
+  --icon-filter: none;
+  --icon-filter-alt: invert(1);
+  --topo-blend: multiply;
+  --light-wash: #ffffff40;
+  --light-edge: #ffffff18;
+  --light-rim: #ffffff55;
+}

@@ -34,7 +34,7 @@ export const LIGHTS = {
   lamp: { pos: [-1.16, 1.74, 0.05], target: [-0.4, 1.25, 0.25], angle: 0.83, penumbra: 0.4, color: "#ffc78c" },
   // Aimed high so the blind stripes land on the wall instead of slicing across the desk.
   window: { pos: [-4.2, 3.0, 1.2], target: [0.4, 2.15, -0.65], angle: 0.22, penumbra: 0.45, color: "#ffb89a" },
-  rim: { pos: [3.0, 2.6, 3.0], target: [0.3, 1.4, -0.3], color: "#ff4059" },
+  rim: { pos: [3.0, 2.6, 3.0], target: [0.3, 1.4, -0.3], color: "#e8a593" },
 };
 
 // Off-camera window blinds: they only exist to cut the window light into stripes.
