@@ -351,9 +351,18 @@ export default function AboutAtrium() {
       addArchiveFurniture(scene, museumExhibits[0], figurePalette, contactShadow);
       addMuseumPeople(scene, codeTotem.target, designTotem.target, museumExhibits, figurePalette, contactShadow);
       const stackCorners = codeTotem.corners;
+      const plateCanvas = document.createElement("canvas");
+      plateCanvas.width = plateCanvas.height = 4;
+      const plateContext = plateCanvas.getContext("2d");
+      plateContext.fillStyle = INK;
+      plateContext.fillRect(0, 0, 4, 4);
+      const plateTexture = new THREE.CanvasTexture(plateCanvas);
+      plateTexture.colorSpace = THREE.SRGBColorSpace;
+      textures.push(plateTexture);
+
+      // Drawn without a background: the type sits on its own layer above a plain ink plate, so it can fade
+      // out while the HTML panel (different line breaks) fades in, instead of both showing at once.
       function drawPoster(ctx, exhibit, exhibitIndex, leafIndex) {
-        ctx.fillStyle = INK;
-        ctx.fillRect(0, 0, 400, 650);
 
         ctx.fillStyle = RED;
         ctx.font = '13px monospace';
@@ -592,9 +601,16 @@ export default function AboutAtrium() {
           textures.push(texture);
 
           const center = base + 2.85;
-          const artwork = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 3.02), material(RED, texture));
+          const artGeometry = new THREE.PlaneGeometry(1.86, 3.02);
+          const artwork = new THREE.Mesh(artGeometry, material(RED, plateTexture));
           artwork.position.set(0, center, 0.086);
           group.add(artwork);
+          const textMaterial = material(RED, texture);
+          textMaterial.transparent = true;
+          textMaterial.depthWrite = false;
+          const artworkText = new THREE.Mesh(artGeometry, textMaterial);
+          artworkText.position.set(0, center, 0.087);
+          group.add(artworkText);
           group.updateMatrixWorld(true);
 
           let normal = new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle)).normalize();
@@ -608,12 +624,13 @@ export default function AboutAtrium() {
           const corners = [[-0.93, center + 1.51, 0.092], [0.93, center + 1.51, 0.092], [0.93, center - 1.51, 0.092], [-0.93, center - 1.51, 0.092]]
             .map(p => group.localToWorld(new THREE.Vector3(...p)));
 
-          return { corners, zoomCam, zoomLook };
+          return { corners, zoomCam, zoomLook, textMaterial };
         });
 
         return {
           target: new THREE.Vector3(x, floorY(-z) + 2.5, z),
           leaves: leaves.map(l => l.corners),
+          leafText: leaves.map(l => l.textMaterial),
           zoomTargets: leaves.map(l => ({ cam: l.zoomCam, look: l.zoomLook })),
         };
       });
@@ -773,6 +790,9 @@ export default function AboutAtrium() {
             }
             element.style.opacity = String(finalOpacity);
             if (finalOpacity > 0) projectPanel(element, corners, camera, width, height, 400, 650);
+            // Canvas type hands over to the HTML panel, so the two layouts never overlap.
+            const htmlShown = finalOpacity > 0 && element.style.visibility !== "hidden";
+            panel.leafText[leafIndex].opacity = htmlShown ? 1 - THREE.MathUtils.smoothstep(finalOpacity, 0.05, 0.55) : 1;
             element.inert = (!isExhibitTarget && distance > 0.25) || (activeZoom && !isThisLeafTarget);
           });
         });
