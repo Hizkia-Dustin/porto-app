@@ -84,8 +84,8 @@ export const museumExhibits = [
         title: "Instagram",
         role: "@hizkia_dst",
         handle: "@hizkia_dst",
-        tag: "CREATIVE & VISUAL ARCHIVE",
-        description: "Arsip visual, eksplorasi fotografi jalanan, dokumentasi sudut pandang personal, dan sekilas proses kreatif di balik layar antarmuka pengguna.",
+        tag: "ACTIVITIES & EVENTS",
+        description: "Catatan aktivitas dan kegiatan sehari-hari: lomba, kepanitiaan, organisasi kampus, workshop, hingga momen di balik layar setiap proyek.",
         href: "https://www.instagram.com/hizkia_dst/",
       },
       {
