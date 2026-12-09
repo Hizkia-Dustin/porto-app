@@ -37,6 +37,58 @@ export const LIGHTS = {
   rim: { pos: [3.0, 2.6, 3.0], target: [0.3, 1.4, -0.3], color: "#e8a593" },
 };
 
+// Inner faces of the room shell in room.glb (three.js coords): an L-shaped wall run, back wall, a
+// diagonal corner and the right wall, over a floor clipped by that diagonal. Read from the mesh vertices.
+const WALL_RUN = [[-1.8, -0.7], [1.44, -0.7], [3.02, 0.92], [3.02, 3.67]];
+const FLOOR_Y = 0.136;
+const CEIL_Y = 2.87;
+const FLOOR_X = [-1.77, 3.02];
+const FLOOR_Z = [-0.7, 3.64];
+const INSET = 0.006; // lift lines off the surface so they never z-fight the wall
+
+// The Work tunnel's tile grid, fitted to this room: square tiles on every wall and the floor,
+// plus a heavier outline on the room's corners (the museum-case edge). Flat [x,y,z, x,y,z, ...] pairs.
+export function roomTiles(step = 0.18) {
+  const tiles = [];
+  const edges = [];
+  const seg = (out, a, b) => out.push(...a, ...b);
+
+  // Walk the wall run, offset toward the room interior (left of the walking direction).
+  const walls = [];
+  for (let i = 0; i < WALL_RUN.length - 1; i++) {
+    const [x0, z0] = WALL_RUN[i];
+    const [x1, z1] = WALL_RUN[i + 1];
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    const nx = -(z1 - z0) / len;
+    const nz = (x1 - x0) / len;
+    walls.push({ a: [x0 + nx * INSET, z0 + nz * INSET], b: [x1 + nx * INSET, z1 + nz * INSET], len });
+  }
+  const at = (w, t) => [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t];
+
+  let walked = 0;
+  for (const w of walls) {
+    // Vertical joints keep their rhythm across corners.
+    const first = Math.ceil(walked / step) * step - walked;
+    for (let d = first; d < w.len - 0.01; d += step) {
+      const [x, z] = at(w, d / w.len);
+      seg(tiles, [x, FLOOR_Y, z], [x, CEIL_Y, z]);
+    }
+    for (let y = FLOOR_Y + step; y < CEIL_Y - 0.01; y += step) seg(tiles, [w.a[0], y, w.a[1]], [w.b[0], y, w.b[1]]);
+    seg(edges, [w.a[0], FLOOR_Y, w.a[1]], [w.b[0], FLOOR_Y, w.b[1]]);
+    seg(edges, [w.a[0], CEIL_Y - INSET, w.a[1]], [w.b[0], CEIL_Y - INSET, w.b[1]]);
+    seg(edges, [w.b[0], FLOOR_Y, w.b[1]], [w.b[0], CEIL_Y, w.b[1]]);
+    walked += w.len;
+  }
+
+  // Floor, clipped by the diagonal corner wall.
+  const [[dx0, dz0], [dx1, dz1]] = [WALL_RUN[1], WALL_RUN[2]];
+  const diagZ = (x) => (x <= dx0 ? FLOOR_Z[0] : dz0 + ((x - dx0) * (dz1 - dz0)) / (dx1 - dx0));
+  const diagX = (z) => (z >= dz1 ? FLOOR_X[1] : dx0 + ((z - dz0) * (dx1 - dx0)) / (dz1 - dz0));
+  for (let x = FLOOR_X[0] + step; x < FLOOR_X[1] - 0.01; x += step) seg(tiles, [x, FLOOR_Y, diagZ(x)], [x, FLOOR_Y, FLOOR_Z[1]]);
+  for (let z = FLOOR_Z[0] + step; z < FLOOR_Z[1] - 0.01; z += step) seg(tiles, [FLOOR_X[0], FLOOR_Y, z], [diagX(z), FLOOR_Y, z]);
+  return { tiles, edges };
+}
+
 // Off-camera window blinds: they only exist to cut the window light into stripes.
 export const BLINDS = Array.from({ length: 14 }, (_, i) => [-2.4, 1.3 + i * 0.13, 1.0]);
 

@@ -6,7 +6,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { contact, whatsappHref } from "../data/contact.mjs";
-import { BLINDS, FOCUS, LIGHTS, SCREEN_CENTER, handoffCamera, sampleContactRoom } from "../lib/contactRoom.mjs";
+import { BLINDS, FOCUS, LIGHTS, SCREEN_CENTER, handoffCamera, roomTiles, sampleContactRoom } from "../lib/contactRoom.mjs";
 import { getTheme, subscribeTheme } from "../lib/theme";
 import { playSfx } from "../lib/sound";
 import styles from "./ContactRoom.module.css";
@@ -35,11 +35,13 @@ const ROOM_THEME = {
     clear: "#160000", fog: "#160000", wall: "#2c1416", exposure: 1.05,
     lamp: 6, window: 55, windowColor: LIGHTS.window.color, rim: 1.1,
     ambient: 0.6, sky: "#ffe2d6", ground: "#1e1412", fill: 0.35, fillColor: "#ffc8c0", glow: 0.6,
+    line: "#ff2d5a", tiles: 0.32, edges: 0.75,
   },
   light: {
     clear: "#cfc5b8", fog: "#cfc5b8", wall: "#b3a393", exposure: 1.12,
     lamp: 3.5, window: 95, windowColor: "#fff0dc", rim: 0.9,
     ambient: 1.5, sky: "#fff6ee", ground: "#8f8274", fill: 0.9, fillColor: "#fff1e6", glow: 0.15,
+    line: "#9c1128", tiles: 0.3, edges: 0.7,
   },
 };
 
@@ -324,7 +326,7 @@ export default function ContactRoom() {
     const fill = new THREE.DirectionalLight("#ffc8c0", 0.35);
     fill.position.set(0.6, 2.2, 4);
     scene.add(fill);
-    const base = { lamp: lampLight.intensity, window: windowLight.intensity, rim: rim.intensity, ambient: ambient.intensity };
+    const base = { lamp: lampLight.intensity, window: windowLight.intensity, rim: rim.intensity, ambient: ambient.intensity, tiles: 0.32, edges: 0.75 };
 
     // Invisible window blinds: they write no colour but still cast the striped shadow.
     const blindGeo = new THREE.BoxGeometry(0.05, 0.04, 1.6);
@@ -337,6 +339,20 @@ export default function ContactRoom() {
       blind.castShadow = true;
       scene.add(blind);
     }
+
+    // Tile grid from the Work tunnel, fitted to this room's walls and floor, plus heavier corner edges.
+    // Unlit lines, so they fade in with the room lights instead of glowing in the dark close-up.
+    const { tiles, edges } = roomTiles();
+    const lineSet = (points) => {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+      const mat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+      disposables.push(geo, mat);
+      scene.add(new THREE.LineSegments(geo, mat));
+      return mat;
+    };
+    const tileMat = lineSet(tiles);
+    const edgeMat = lineSet(edges);
 
     // ---- canvas screens
     const makeScreen = (w, h) => {
@@ -370,6 +386,10 @@ export default function ContactRoom() {
       fill.color.set(t.fillColor);
       fill.intensity = t.fill;
       screenGlow.intensity = t.glow;
+      tileMat.color.set(t.line);
+      edgeMat.color.set(t.line);
+      base.tiles = t.tiles;
+      base.edges = t.edges;
       // Hover copies keep the material name, so they repaint too.
       roomRoot?.traverse((o) => {
         if (!o.isMesh) return;
@@ -620,6 +640,8 @@ export default function ContactRoom() {
       windowLight.intensity = base.window * view.light * (0.55 + 0.45 * view.lamp);
       rim.intensity = base.rim * view.light;
       ambient.intensity = base.ambient * (0.35 + 0.65 * view.light) * (0.6 + 0.4 * view.lamp);
+      tileMat.opacity = base.tiles * view.light;
+      edgeMat.opacity = base.edges * view.light;
 
       const textOpacity = Math.round(state.screenTextOpacity * 40) / 40;
       if (textOpacity !== lastScreenText) {
