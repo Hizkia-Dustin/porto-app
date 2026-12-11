@@ -1,0 +1,16 @@
+# Hizkia Dustin Sitepu
+
+> Portfolio of Hizkia Dustin Sitepu, a creative developer and UI/UX enthusiast from Bogor, Indonesia (IPB University). Interactive 3D web, WebGIS, computer vision and motion design, built with Next.js, Three.js and GSAP.
+
+The site is a single page with three 3D rooms: an About museum (profile, tech stack, design tools, organisations and events), a Work tunnel (selected projects) and a Contact room.
+
+## Pages
+
+- [Portfolio](https://hizkia-sitepu.vercel.app/): About, selected work and contact on one page
+- [CV (PDF)](https://hizkia-sitepu.vercel.app/CV-Hizkia-Dustin-Sitepu.pdf): curriculum vitae
+
+## Profiles
+
+- [GitHub](https://github.com/Hizkia-Dustin)
+- [LinkedIn](https://www.linkedin.com/in/hizkia-dustin-sitepu-b77501312/)
+- [Instagram](https://www.instagram.com/hizkia_dst/)

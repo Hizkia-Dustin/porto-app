@@ -181,7 +181,7 @@ export default function Portfolio() {
         if (event.target === event.currentTarget) dialog.current.close();
       }}>
         <div className={styles.dialogHeading}>
-          <h2>{panel}</h2>
+          <h2>{panel || "Info"}</h2>
           <button className="cursor-target" type="button" aria-label="Tutup" onClick={() => dialog.current.close()}>×</button>
         </div>
         <p>{panel === "GitHub" || panel === "LinkedIn" ? "Tautan profil belum diisi." : "Bagian ini belum diisi."}</p>

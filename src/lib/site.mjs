@@ -5,7 +5,7 @@ export const SITE = {
   shortName: "HZ",
   title: "Hizkia Dustin Sitepu — Creative Developer & UI/UX Portfolio",
   description:
-    "Portfolio Hizkia Dustin Sitepu, creative developer dan UI/UX enthusiast dari Bogor. Web 3D interaktif, computer vision, WebGIS dan motion design dengan Next.js, Three.js dan GSAP.",
+    "Portfolio Hizkia Dustin Sitepu, creative developer & UI/UX enthusiast dari Bogor: web 3D interaktif, WebGIS dan motion design.",
   jobTitle: "Creative Developer & UI/UX Enthusiast",
   locale: "id_ID",
   keywords: [

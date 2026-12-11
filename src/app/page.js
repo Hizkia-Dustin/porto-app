@@ -1,5 +1,6 @@
 import Portfolio from "@/components/Portfolio";
 import PageLoader from "@/components/PageLoader";
+import SiteIndex from "@/components/SiteIndex";
 import { SITE } from "@/lib/site.mjs";
 
 // Structured data for search: who the site is about, and the site itself.
@@ -36,6 +37,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <PageLoader />
       <Portfolio />
+      <SiteIndex />
     </>
   );
 }
