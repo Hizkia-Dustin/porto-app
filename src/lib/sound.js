@@ -38,6 +38,16 @@ const fadeFrames = new Map();
 let activeBgmKey = null;
 let initialized = false;
 let themeUnsub = null;
+// Sound is on by default; a visitor who mutes it keeps it muted on later visits.
+const SOUND_PREF_KEY = "hz-sound";
+
+function readSoundPref() {
+  try { return localStorage.getItem(SOUND_PREF_KEY) !== "off"; } catch { return true; }
+}
+
+function writeSoundPref(on) {
+  try { localStorage.setItem(SOUND_PREF_KEY, on ? "on" : "off"); } catch { /* private mode */ }
+}
 
 function notify() {
   listeners.forEach((fn) => fn());
@@ -216,6 +226,7 @@ export function setSoundEnabled(next) {
   const target = Boolean(next);
   if (target === enabled) return;
   enabled = target;
+  writeSoundPref(enabled);
   if (enabled) {
     ensureContext();
     preloadAllSfx();
@@ -234,6 +245,27 @@ export function toggleSound() {
 export function initSoundLifecycle() {
   if (typeof window === "undefined" || initialized) return () => {};
   initialized = true;
+
+  // Autoplay: try the music straight away. Browsers block sound until the first click, tap or key,
+  // so if this play() is refused the first such gesture starts it (wheel and scroll do not count).
+  let unlock = () => {};
+  if (readSoundPref()) {
+    enabled = true;
+    notify();
+    syncBgm({ crossfade: false });
+    const gestures = ["pointerdown", "keydown", "touchend"];
+    unlock = () => {
+      gestures.forEach((type) => window.removeEventListener(type, onGesture, true));
+    };
+    const onGesture = () => {
+      unlock();
+      if (!enabled) return;
+      ensureContext();
+      preloadAllSfx();
+      syncBgm({ crossfade: false });
+    };
+    gestures.forEach((type) => window.addEventListener(type, onGesture, { capture: true, passive: true }));
+  }
 
   themeUnsub = subscribeTheme(() => {
     if (enabled && activeBgmKey !== getTheme()) {
@@ -277,6 +309,7 @@ export function initSoundLifecycle() {
 
   return () => {
     initialized = false;
+    unlock();
     themeUnsub?.();
     themeUnsub = null;
     document.removeEventListener("visibilitychange", onVisibility);
