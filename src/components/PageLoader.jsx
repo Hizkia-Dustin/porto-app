@@ -3,7 +3,26 @@
 import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
 import gsap from "gsap";
+import { MOUNT_SECTIONS_EVENT } from "./ViewportGate";
 import styles from "./PageLoader.module.css";
+
+// Everything the 3D sections pull in later. Fetched (into the HTTP cache) while the loader is up,
+// so scrolling never waits on the network.
+const PRELOAD = [
+  "/assets/contact-room/room.glb?v=6",
+  "/fonts/Coluna.otf",
+  "/assets/work/sadar-edu.jpg",
+  "/assets/work/akseskota.png",
+  "/assets/work/bungkok.jpg",
+  "/assets/work/gki-pakuwon.jpg",
+  "/assets/work/heal-fstival.jpg",
+  "/assets/work/infantry-vokasi.jpg",
+  "/assets/work/infantry-workshirt.jpg",
+];
+// Code for the gated sections, loaded in parallel with the assets.
+const CHUNKS = [() => import("./AboutAtrium"), () => import("./WorkSection"), () => import("./ContactRoom")];
+// The three gated sections report data-webgl="ready" (or "unavailable") once built and compiled.
+const SECTION_COUNT = 3;
 
 export default function PageLoader() {
   const overlay = useRef(null);
@@ -70,17 +89,41 @@ export default function PageLoader() {
       });
     };
 
-    // Only await critical fonts and viewport assets
+    // Phase 1 (0-80%): fonts, hero images, every 3D asset and the section code.
     const images = [...(content?.querySelectorAll("img:not([loading='lazy'])") ?? [])];
-    const tasks = [document.fonts.ready, ...images.map((image) => image.decode().catch(() => {}))];
+    const tasks = [
+      document.fonts.ready,
+      ...images.map((image) => image.decode().catch(() => {})),
+      ...PRELOAD.map((url) => fetch(url).then((response) => response.blob()).catch(() => {})),
+      ...CHUNKS.map((load) => load().catch(() => {})),
+    ];
     let settled = 0;
     const assets = Promise.allSettled(tasks.map((task) => Promise.resolve(task).finally(() => {
       settled += 1;
-      update(settled / tasks.length * 100);
+      update(settled / tasks.length * 80);
     })));
 
+    // Phase 2 (80-100%): mount the 3D sections behind the loader and wait until each one is built.
+    const sectionsReady = () => new Promise((resolve) => {
+      const count = () => document.querySelectorAll('[data-webgl="ready"], [data-webgl="unavailable"]').length;
+      const check = () => {
+        const done = count();
+        update(80 + Math.min(done, SECTION_COUNT) / SECTION_COUNT * 20);
+        if (done >= SECTION_COUNT) { watcher.disconnect(); resolve(); }
+      };
+      const watcher = new MutationObserver(check);
+      watcher.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-webgl"] });
+      window.__hzSectionsRequested = true;
+      window.dispatchEvent(new Event(MOUNT_SECTIONS_EVENT));
+      check();
+    });
+
     const reveal = async () => {
-      await Promise.all([Promise.race([assets, delay(380)]), delay(motion.matches ? 0 : 50)]);
+      await assets;
+      if (disposed || completed) return;
+      await sectionsReady();
+      // One idle frame so the freshly compiled scenes settle before the curtains lift.
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (disposed || completed) return;
       if (motion.matches) { finish(); return; }
       update(100);
@@ -99,8 +142,8 @@ export default function PageLoader() {
         }, 0.28);
     };
     reveal();
-    // Failed assets or an interrupted animation must never trap the visitor.
-    const watchdog = setTimeout(finish, 7000);
+    // Failed assets, a slow connection or an interrupted animation must never trap the visitor.
+    const watchdog = setTimeout(finish, 20000);
     timers.add(watchdog);
 
     return () => {

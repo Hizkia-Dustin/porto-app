@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
+// The page loader fires this once every asset is fetched, so the 3D sections mount (and compile)
+// behind the loader instead of on the visitor's first scroll.
+export const MOUNT_SECTIONS_EVENT = "hz:mount-sections";
+
 /**
  * Defers mounting of heavy below-the-fold 3D experiences until:
  * 1. The user is already at this section (e.g. page refreshed while scrolled down, or direct #hash anchor), OR
@@ -47,6 +51,7 @@ export default function ViewportGate({
       window.removeEventListener("scroll", onFirstUserIntent);
       window.removeEventListener("wheel", onFirstUserIntent);
       window.removeEventListener("touchmove", onFirstUserIntent);
+      window.removeEventListener(MOUNT_SECTIONS_EVENT, mount);
     };
 
     const cleanup = () => {
@@ -78,6 +83,12 @@ export default function ViewportGate({
     // If user is already near, observe immediately
     if (window.scrollY > 50 || (id && window.location.hash === `#${id}`)) {
       startObserver();
+      return cleanup;
+    }
+
+    window.addEventListener(MOUNT_SECTIONS_EVENT, mount, { once: true });
+    if (window.__hzSectionsRequested) {
+      mount();
       return cleanup;
     }
 

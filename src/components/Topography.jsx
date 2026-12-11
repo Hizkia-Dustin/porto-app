@@ -858,6 +858,9 @@ const Topography = ({
     const pulses = [];
     const pointer = { x: 0, y: 0, inside: false };
     const view = { width: 1, height: 1, ratio: 1, cell: 0.05, cellKey: '' };
+    // Adaptive resolution: when frames run slow for a while, render fewer pixels instead of stuttering.
+    // Starts after a grace period (shader warm-up) and only steps down, so it never oscillates.
+    const perf = { quality: 1, average: 1 / 60, watch: -2 };
     const state = {
       intro: settingsRef.current.intro && !reduce ? 0 : 1,
       rise: 1,
@@ -1271,7 +1274,7 @@ const Topography = ({
       sizedDpr = s.dpr;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2) * perf.quality;
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
       render();
@@ -1283,8 +1286,18 @@ const Topography = ({
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
       if (s.dpr !== sizedDpr) resize();
-      const dt = last ? clamp((now - last) / 1000, 0, 1 / 20) : 1 / 60;
+      const raw = last ? (now - last) / 1000 : 1 / 60;
+      const dt = clamp(raw, 0, 1 / 20);
       last = now;
+      if (raw < 0.25) {
+        perf.average += (raw - perf.average) * 0.08;
+        perf.watch += raw;
+        if (perf.watch > 1.5 && perf.average > 1 / 48 && perf.quality > 0.55) {
+          perf.quality = Math.max(0.55, perf.quality - 0.15);
+          perf.watch = 0;
+          resize();
+        }
+      }
 
       if (!s.intro || reduce) state.intro = 1;
       else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);

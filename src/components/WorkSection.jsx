@@ -358,7 +358,6 @@ export default function WorkSection() {
 
     document.addEventListener("visibilitychange", wake);
     motion.addEventListener("change", wake);
-    root.dataset.webgl = "ready";
     const unbindTheme = bindSceneTheme(scene, renderer, {
       darkBackground: "#101413", alpha: 0,
       invalidate: () => { renderedCameraZ = null; wake(); },
@@ -366,6 +365,9 @@ export default function WorkSection() {
     // Keep preview photographs in their original colors in either theme.
     const tunnelCards = createTunnelCards(scene, () => { renderedCameraZ = null; wake(); });
     resize();
+    // Compile shaders now, behind the page loader, so the first scroll into the tunnel does not stall.
+    renderer.compile(scene, camera);
+    root.dataset.webgl = "ready";
 
     return () => {
       stage.removeEventListener("pointermove", handlePointerMove);
