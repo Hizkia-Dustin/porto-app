@@ -61,6 +61,7 @@ export default function AboutAtrium() {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const copyRef = useRef(null);
+  const interludeRef = useRef(null);
   const stackRef = useRef(null);
   const designRef = useRef(null);
   const galleryRefs = useRef([]);
@@ -707,6 +708,10 @@ export default function AboutAtrium() {
       let zoomAmount = 0;
       let currentZoomTarget = null;
       let lastExhibitIndex = 0;
+      // Centrepiece interlude: one tagline word per stretch of the orbit around the fountain.
+      const interlude = interludeRef.current;
+      const interludeWords = interlude ? [...interlude.querySelectorAll("[data-word]")] : [];
+      let interludeStep = -1;
       let lastLeafIndex = 0;
       const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const draw = time => {
@@ -722,6 +727,15 @@ export default function AboutAtrium() {
         const legIndex = Math.min(Math.floor(travel), legs.length - 1);
         const leg = legs[legIndex];
         const legTravel = THREE.MathUtils.clamp(travel - legIndex, 0, 1);
+        // The orbit is the first half of the return leg; words land at 6%, 14%, 22% and 30%, and the
+        // interlude clears at 50%, before the camera turns back to the profile wall.
+        const orbit = legIndex === legs.length - 1 ? legTravel : -1;
+        const step = orbit < 0.06 || orbit > 0.5 ? -1 : Math.min(interludeWords.length - 1, Math.floor((orbit - 0.06) / 0.08));
+        if (interlude && step !== interludeStep) {
+          interludeStep = step;
+          interlude.dataset.on = String(step >= 0);
+          interludeWords.forEach((word, i) => { word.dataset.on = String(step >= i); });
+        }
 
         const activeZoom = zoomedLeafRef.current;
         const targetZoomAmount = activeZoom ? 1 : 0;
@@ -951,6 +965,20 @@ export default function AboutAtrium() {
     <section className={styles.about} id="about" ref={sectionRef} aria-labelledby="about-title">
       <div className={styles.aboutStage} ref={stageRef} data-view="about">
       <canvas className={styles.aboutCanvas} ref={canvasRef} aria-hidden="true" />
+      {/* Centrepiece interlude: the tagline builds word by word while the camera circles the
+          fountain, with a museum wall label for the piece. Decorative; the h1 carries the name. */}
+      <div className={styles.interlude} ref={interludeRef} data-on="false" aria-hidden="true">
+        <p className={styles.interludeWords}>
+          {["LEARN", "FROM", "EVERY", "WHERE."].map((word, i) => (
+            <span key={word} className={styles.interludeLine}><span data-word data-on="false" style={{ "--i": i }}>{word}</span></span>
+          ))}
+        </p>
+        <p className={styles.interludeLabel}>
+          <small>09 / CENTREPIECE</small>
+          <strong>Tritonen- und Najadenbrunnen</strong>
+          <span>3D SCAN · RE-INKED IN TILES</span>
+        </p>
+      </div>
       <h2 id="about-title" className={styles.aboutAccessibleTitle}>About</h2>
       <div className={styles.aboutCopy} ref={copyRef}>
         <div className={styles.aboutIndex}>

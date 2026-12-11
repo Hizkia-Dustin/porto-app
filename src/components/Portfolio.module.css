@@ -338,6 +338,30 @@
 .stackTotem li span { display: block; margin-bottom: 5px; font-size: 10px; letter-spacing: .18em; }
 .stackTotem li strong { font-size: 21px; font-weight: 400; }
 .stackFooter { margin: 16px 0 0; font-size: 10px; letter-spacing: .13em; }
+/* Centrepiece interlude: stacked tagline on the left, museum wall label on the right. Type only. */
+.interlude { position: absolute; z-index: 3; inset: 0; pointer-events: none; color: var(--ink); opacity: 0; transition: opacity 500ms ease; }
+.interlude[data-on="true"] { opacity: 1; }
+.interludeWords { position: absolute; left: 5%; top: 50%; margin: 0; transform: translateY(-56%); display: grid; font: 400 clamp(3.2rem, 9vw, 8.6rem)/.84 var(--font-bagke), sans-serif; letter-spacing: -.01em; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); }
+.interludeLine { display: block; overflow: hidden; padding: 0 .06em .06em 0; }
+.interludeLine > span { display: inline-block; transform: translateY(108%) rotate(4deg); transform-origin: left bottom; transition: transform 800ms cubic-bezier(.22, 1, .36, 1); }
+.interludeLine > span[data-on="true"] { transform: none; }
+.interludeLine:last-child > span { color: var(--accent); font-family: Georgia, serif; font-style: italic; letter-spacing: -.05em; }
+.interludeLabel { position: absolute; right: 6%; bottom: 128px; margin: 0; display: grid; gap: 6px; justify-items: end; padding-bottom: 10px; text-align: right; opacity: 0; transform: translateY(8px); transition: opacity 400ms 300ms ease, transform 600ms 300ms cubic-bezier(.22, 1, .36, 1); }
+.interludeLabel::after { position: absolute; right: 0; bottom: 0; width: 100%; height: 1px; content: ""; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 700ms 450ms cubic-bezier(.22, 1, .36, 1); }
+.interludeLabel::before { position: absolute; right: -14px; bottom: -3px; width: 7px; height: 7px; content: ""; background: var(--accent); }
+.interlude[data-on="true"] .interludeLabel { opacity: 1; transform: none; }
+.interlude[data-on="true"] .interludeLabel::after { transform: scaleX(1); }
+.interludeLabel small { font: 500 .66rem/1 var(--font-mono), monospace; letter-spacing: .22em; color: var(--accent); }
+.interludeLabel strong { font: 400 1.5rem/1.05 "Times New Roman", serif; font-style: italic; }
+.interludeLabel span { font: 500 .62rem/1 var(--font-mono), monospace; letter-spacing: .18em; opacity: .7; }
+@media (max-width: 768px) {
+  .interludeWords { top: 34%; font-size: clamp(2.6rem, 15vw, 4.4rem); }
+  .interludeLabel { right: 5%; bottom: 104px; }
+  .interludeLabel strong { font-size: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interlude, .interludeLine > span, .interludeLabel, .interludeLabel::after { transition: none; }
+}
 .roomNavigation { position: absolute; z-index: 4; bottom: 26px; left: 5%; width: 90%; display: flex; align-items: center; gap: 30px; padding: 13px 18px; color: var(--panel-ink); background: var(--panel); font-size: 12px; letter-spacing: .13em; }
 .roomNavigation button { display: flex; align-items: center; gap: 18px; border: 0; padding: 4px; background: transparent; color: inherit; cursor: pointer; font-size: inherit; letter-spacing: inherit; }
 .roomProgress { flex: 1; height: 1px; background: rgba(var(--panel-ink-rgb), .267); }
