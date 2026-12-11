@@ -107,6 +107,17 @@ const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const DOLLY_RATIO = distance(WIDE.pos, WIDE.look) / distance(CLOSE.pos, CLOSE.look);
 const dolly = (t) => (Math.pow(DOLLY_RATIO, t) - 1) / (DOLLY_RATIO - 1);
 
+// Scroll progress at which the room stands fully revealed (zoom done, contact links live).
+export const ROOM_REVEALED = ZOOM_END + 0.04;
+
+// Page scroll position of the fully revealed room: the CONTACT link lands here, not on the screen.
+// The room's scroll range runs from the section's top at the viewport top to its bottom at the bottom.
+export function contactRoomScrollY(section) {
+  const top = section.getBoundingClientRect().top + window.scrollY;
+  if (section.dataset.status === "fallback") return top;
+  return top + Math.max(0, section.offsetHeight - window.innerHeight) * ROOM_REVEALED;
+}
+
 export function sampleContactRoom(progress, reducedMotion = false) {
   const p = reducedMotion ? 1 : clamp01(progress);
   const zoom = smooth(clamp01((p - HOLD_CLOSE) / (ZOOM_END - HOLD_CLOSE)));

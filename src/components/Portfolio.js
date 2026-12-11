@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import ScrollProgress from "./reactbits/ScrollProgress";
-import ViewportGate from "./ViewportGate";
+import ViewportGate, { MOUNT_SECTIONS_EVENT } from "./ViewportGate";
+import { contactRoomScrollY } from "../lib/contactRoom.mjs";
 import { useLenis } from "lenis/react";
 import styles from "./Portfolio.module.css";
 import ThemeToggle from "./ThemeToggle";
@@ -41,6 +42,29 @@ export default function Portfolio() {
   const dialog = useRef(null);
   const [panel, setPanel] = useState("");
   const lenis = useLenis();
+
+  // CONTACT jumps straight to the fully revealed room instead of the computer screen at the section's top.
+  const goToContact = (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.replaceState(null, "", "#contact");
+    let tries = 0;
+    const land = () => {
+      const section = document.getElementById("contact");
+      if (!section) {
+        // Not mounted yet (sections mount on approach): ask for it and try again next frame.
+        window.__hzSectionsRequested = true;
+        window.dispatchEvent(new Event(MOUNT_SECTIONS_EVENT));
+        if (tries++ < 120) requestAnimationFrame(land);
+        return;
+      }
+      const y = contactRoomScrollY(section);
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo({ top: y, behavior: "instant" });
+      document.getElementById("contact-title")?.focus({ preventScroll: true });
+    };
+    land();
+  };
 
   useEffect(() => {
     const element = hero.current;
@@ -115,7 +139,7 @@ export default function Portfolio() {
           <nav className={styles.nav} aria-label="Main navigation">
             <a className="cursor-target" href="#about" data-cursor-label="ABOUT">ABOUT</a>
             <a className="cursor-target" href="#work" onClick={event => { if (lenis && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); lenis.scrollTo("#work", { duration: 1.5 }); history.replaceState(null, "", "#work"); } }} data-cursor-label="WORK">WORK</a>
-            <a className="cursor-target" href="#contact" data-cursor-label="CONTACT">CONTACT</a>
+            <a className="cursor-target" href="#contact" onClick={goToContact} data-cursor-label="CONTACT">CONTACT</a>
           </nav>
         </header>
         <section className={styles.emptyStage} aria-label="Interactive topographic hero">
