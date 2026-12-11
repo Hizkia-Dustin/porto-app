@@ -331,6 +331,9 @@
   resize: none;
 }
 .letter input:focus, .letter textarea:focus { outline: none; border-bottom-color: var(--surface-accent); }
+/* Example answers in a softer italic serif, so they read as a hint and never as typed text. */
+.letter input::placeholder, .letter textarea::placeholder { color: #15100e; opacity: .38; font: italic .95rem/1.4 Georgia, serif; }
+.letter input:focus::placeholder, .letter textarea:focus::placeholder { opacity: .2; }
 .letter .back { color: #15100e; }
 /* The paper is cream like the global selection colour: mark selected text in the accent instead. */
 .letter ::selection { background: var(--surface-accent); color: #fff7f0; }

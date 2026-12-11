@@ -864,11 +864,11 @@ export default function ContactRoom() {
               <h3 id="mail-title">Kirim pesan.</h3>
               <label>
                 NAMA
-                <input value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); setFormError(""); }} autoComplete="name" />
+                <input value={form.name} onChange={(e) => { setForm({ ...form, name: e.target.value }); setFormError(""); }} autoComplete="name" placeholder="cth. Rani, Studio Lumen" />
               </label>
               <label>
                 PESAN
-                <textarea rows={4} value={form.message} onChange={(e) => { setForm({ ...form, message: e.target.value }); setFormError(""); }} />
+                <textarea rows={4} placeholder="Halo Hizkia, saya mau ngobrol soal project website untuk…" value={form.message} onChange={(e) => { setForm({ ...form, message: e.target.value }); setFormError(""); }} />
               </label>
               {formError && <p className={styles.error} role="alert">{formError}</p>}
               <div className={styles.actions}>
