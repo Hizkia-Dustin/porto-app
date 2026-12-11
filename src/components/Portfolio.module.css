@@ -297,7 +297,8 @@
 .about {
   position: relative;
   width: 100%;
-  height: 1600svh;
+  /* 8.9 scroll segments (see aboutJourney LEG_WEIGHTS) at ~200svh each. */
+  height: 1900svh;
   background: var(--surface);
 }
 .aboutStage {
@@ -346,21 +347,30 @@
 .interludeLine > span { display: inline-block; transform: translateY(108%) rotate(4deg); transform-origin: left bottom; transition: transform 800ms cubic-bezier(.22, 1, .36, 1); }
 .interludeLine > span[data-on="true"] { transform: none; }
 .interludeLine:last-child > span { color: var(--accent); font-family: Georgia, serif; font-style: italic; letter-spacing: -.05em; }
-.interludeLabel { position: absolute; right: 6%; bottom: 128px; margin: 0; display: grid; gap: 6px; justify-items: end; padding-bottom: 10px; text-align: right; opacity: 0; transform: translateY(8px); transition: opacity 400ms 300ms ease, transform 600ms 300ms cubic-bezier(.22, 1, .36, 1); }
-.interludeLabel::after { position: absolute; right: 0; bottom: 0; width: 100%; height: 1px; content: ""; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 700ms 450ms cubic-bezier(.22, 1, .36, 1); }
-.interludeLabel::before { position: absolute; right: -14px; bottom: -3px; width: 7px; height: 7px; content: ""; background: var(--accent); }
-.interlude[data-on="true"] .interludeLabel { opacity: 1; transform: none; }
-.interlude[data-on="true"] .interludeLabel::after { transform: scaleX(1); }
-.interludeLabel small { font: 500 .66rem/1 var(--font-mono), monospace; letter-spacing: .22em; color: var(--accent); }
-.interludeLabel strong { font: 400 1.5rem/1.05 "Times New Roman", serif; font-style: italic; }
-.interludeLabel span { font: 500 .62rem/1 var(--font-mono), monospace; letter-spacing: .18em; opacity: .7; }
+.interludeLabel { position: absolute; right: 6%; bottom: 120px; display: grid; grid-template-columns: auto 1px auto; align-items: stretch; column-gap: 18px; }
+.labelIndex { font: 400 5.4rem/.78 var(--font-bagke), sans-serif; color: var(--accent); letter-spacing: -.02em; clip-path: inset(0 0 100% 0); transition: clip-path 700ms 150ms cubic-bezier(.22, 1, .36, 1); }
+.labelRule { display: block; background: currentColor; opacity: .55; transform: scaleY(0); transform-origin: top; transition: transform 700ms 250ms cubic-bezier(.22, 1, .36, 1); }
+.labelBody { display: grid; gap: 10px; align-content: start; }
+.labelBody > * { opacity: 0; transform: translateY(8px); transition: opacity 400ms ease, transform 600ms cubic-bezier(.22, 1, .36, 1); }
+.labelBody > small { transition-delay: 380ms; font: 500 .62rem/1 var(--font-mono), monospace; letter-spacing: .22em; color: var(--accent); }
+.labelBody > strong { transition-delay: 460ms; font: 400 1.55rem/1.02 "Times New Roman", serif; letter-spacing: -.01em; }
+.labelBody > dl { transition-delay: 560ms; display: grid; gap: 4px; margin: 4px 0 0; padding-top: 10px; border-top: 1px solid rgba(var(--accent-rgb), .45); }
+.labelBody dl div { display: grid; grid-template-columns: 64px auto; gap: 10px; }
+.labelBody dt, .labelBody dd { margin: 0; font: 500 .6rem/1.5 var(--font-mono), monospace; letter-spacing: .16em; }
+.labelBody dt { opacity: .55; }
+.labelBody dd { text-transform: uppercase; }
+.interlude[data-on="true"] .labelIndex { clip-path: inset(0 0 0 0); }
+.interlude[data-on="true"] .labelRule { transform: scaleY(1); }
+.interlude[data-on="true"] .labelBody > * { opacity: 1; transform: none; }
 @media (max-width: 768px) {
   .interludeWords { top: 34%; font-size: clamp(2.6rem, 15vw, 4.4rem); }
-  .interludeLabel { right: 5%; bottom: 104px; }
-  .interludeLabel strong { font-size: 1.1rem; }
+  .interludeLabel { right: 5%; bottom: 100px; column-gap: 12px; }
+  .labelIndex { font-size: 3.4rem; }
+  .labelBody > strong { font-size: 1.1rem; }
+  .labelBody > dl { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .interlude, .interludeLine > span, .interludeLabel, .interludeLabel::after { transition: none; }
+  .interlude, .interludeLine > span, .labelIndex, .labelRule, .labelBody > * { transition: none; }
 }
 .roomNavigation { position: absolute; z-index: 4; bottom: 26px; left: 5%; width: 90%; display: flex; align-items: center; gap: 30px; padding: 13px 18px; color: var(--panel-ink); background: var(--panel); font-size: 12px; letter-spacing: .13em; }
 .roomNavigation button { display: flex; align-items: center; gap: 18px; border: 0; padding: 4px; background: transparent; color: inherit; cursor: pointer; font-size: inherit; letter-spacing: inherit; }

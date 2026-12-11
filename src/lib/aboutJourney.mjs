@@ -3,8 +3,17 @@ import { floorHeight } from "./aboutGeometry.mjs";
 import { CENTERPIECE } from "./statueList.mjs";
 
 export const ABOUT_LEG_COUNT = 7;
-// Reserve one viewport after the return so the next section cannot enter mid-flight.
-export const ABOUT_SCROLL_SEGMENTS = ABOUT_LEG_COUNT + 0.5;
+// Scroll length of each leg, in scroll segments. The last leg (the orbit round the centrepiece and
+// the walk back) is a long path, so it gets more scroll to keep the camera at a calm pace.
+const LEG_WEIGHTS = [1, 1, 1, 1, 1, 1, 2.4];
+const LEG_STARTS = LEG_WEIGHTS.reduce((starts, weight) => [...starts, starts.at(-1) + weight], [0]);
+// Reserve half a segment after the return so the next section cannot enter mid-flight.
+export const ABOUT_SCROLL_SEGMENTS = LEG_STARTS.at(-1) + 0.5;
+
+// Scroll progress (0–1) at which the camera rests on stop `stop` (0 = profile, 7 = back at profile).
+export function stopToScroll(stop) {
+  return LEG_STARTS[MathUtils.clamp(stop, 0, ABOUT_LEG_COUNT)] / ABOUT_SCROLL_SEGMENTS;
+}
 
 export function createAboutJourney(target, designTarget, galleryTargets = []) {
   const journey = {
@@ -65,8 +74,11 @@ export function createAboutJourney(target, designTarget, galleryTargets = []) {
 }
 
 export function scrollToTravel(scroll, reducedMotion = false) {
-  const position = MathUtils.clamp(scroll * ABOUT_SCROLL_SEGMENTS, 0, ABOUT_LEG_COUNT);
-  if (reducedMotion) return Math.round(position);
-  const leg = Math.floor(position);
-  return leg + MathUtils.smoothstep(position - leg, 0.16, 0.84);
+  const position = MathUtils.clamp(scroll * ABOUT_SCROLL_SEGMENTS, 0, LEG_STARTS.at(-1));
+  let leg = 0;
+  while (leg < ABOUT_LEG_COUNT - 1 && position >= LEG_STARTS[leg + 1]) leg++;
+  const local = MathUtils.clamp((position - LEG_STARTS[leg]) / LEG_WEIGHTS[leg], 0, 1);
+  if (reducedMotion) return leg + Math.round(local);
+  // Short legs hold at each stop; the long orbit leg eases only at its ends so the circle stays steady.
+  return leg + (LEG_WEIGHTS[leg] > 1 ? MathUtils.smoothstep(local, 0.05, 0.95) : MathUtils.smoothstep(local, 0.16, 0.84));
 }

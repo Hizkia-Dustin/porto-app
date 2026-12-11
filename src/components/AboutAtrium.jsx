@@ -6,7 +6,7 @@ import { ZoomOut } from "lucide-react";
 import HzArrow from "./HzArrow";
 import { useLenis } from "lenis/react";
 import ShuffleText from "./ShuffleText";
-import { ABOUT_LEG_COUNT, ABOUT_SCROLL_SEGMENTS, createAboutJourney, scrollToTravel } from "../lib/aboutJourney.mjs";
+import { ABOUT_LEG_COUNT, createAboutJourney, scrollToTravel, stopToScroll } from "../lib/aboutJourney.mjs";
 import { floorHeight as floorY, groundedBoxGeometry, floorShadowGeometry } from "../lib/aboutGeometry.mjs";
 import { museumExhibits, roomStops } from "../lib/aboutExhibits.mjs";
 import { createAboutParticles } from "../lib/aboutParticles.mjs";
@@ -79,7 +79,7 @@ export default function AboutAtrium() {
     setZoomedLeaf(target);
     zoomedLeafRef.current = target;
     if (target) {
-      navigateRoom((target.exhibitIndex + 3) / ABOUT_SCROLL_SEGMENTS);
+      navigateRoom(stopToScroll(target.exhibitIndex + 3));
     }
     if (wakeRef.current) wakeRef.current();
   }
@@ -973,11 +973,20 @@ export default function AboutAtrium() {
             <span key={word} className={styles.interludeLine}><span data-word data-on="false" style={{ "--i": i }}>{word}</span></span>
           ))}
         </p>
-        <p className={styles.interludeLabel}>
-          <small>09 / CENTREPIECE</small>
-          <strong>Tritonen- und Najadenbrunnen</strong>
-          <span>3D SCAN · RE-INKED IN TILES</span>
-        </p>
+        {/* Museum "tombstone" label: big index, a rule that draws down, then title and catalogue rows. */}
+        <div className={styles.interludeLabel}>
+          <span className={styles.labelIndex}>09</span>
+          <i className={styles.labelRule} />
+          <div className={styles.labelBody}>
+            <small>CENTREPIECE — GREAT HALL</small>
+            <strong>Tritonen- und<br />Najadenbrunnen</strong>
+            <dl>
+              <div><dt>MEDIUM</dt><dd>3D scan, 70k poly</dd></div>
+              <div><dt>FINISH</dt><dd>Re-inked in tiles</dd></div>
+              <div><dt>STATUS</dt><dd>On view · no water</dd></div>
+            </dl>
+          </div>
+        </div>
       </div>
       <h2 id="about-title" className={styles.aboutAccessibleTitle}>About</h2>
       <div className={styles.aboutCopy} ref={copyRef}>
@@ -1090,8 +1099,8 @@ export default function AboutAtrium() {
       <nav className={`${styles.roomNavigation} ${zoomedLeaf ? styles.roomNavHidden : ""}`} aria-label="Explore the About room">
         <span>{activeStop === ABOUT_LEG_COUNT ? "02 / ABOUT" : `${String(activeStop + 2).padStart(2, "0")} / ${roomStops[activeStop]}`}</span>
         <span className={styles.roomProgress} aria-hidden="true"><i /></span>
-        {activeStop > 0 && <button type="button" onClick={() => navigateRoom((activeStop - 1) / ABOUT_SCROLL_SEGMENTS)} aria-label="Previous exhibit"><HzArrow direction="left" size={16} /></button>}
-        <button className="cursor-target" type="button" onClick={() => navigateRoom((activeStop + 1) / ABOUT_SCROLL_SEGMENTS, activeStop === ABOUT_LEG_COUNT)}>
+        {activeStop > 0 && <button type="button" onClick={() => navigateRoom(stopToScroll(activeStop - 1))} aria-label="Previous exhibit"><HzArrow direction="left" size={16} /></button>}
+        <button className="cursor-target" type="button" onClick={() => navigateRoom(stopToScroll(activeStop + 1), activeStop === ABOUT_LEG_COUNT)}>
           {activeStop === ABOUT_LEG_COUNT ? "CONTINUE TO WORK" : activeStop === 6 ? "BACK TO ABOUT" : `EXPLORE ${roomStops[activeStop + 1]}`} <HzArrow size={16} />
         </button>
       </nav>
