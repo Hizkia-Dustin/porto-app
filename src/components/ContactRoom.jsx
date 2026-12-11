@@ -535,10 +535,14 @@ export default function ContactRoom() {
       end: "top top",
       onUpdate: (self) => applyApproach(self.progress),
       onRefresh: (self) => applyApproach(self.progress),
+      onLeave: () => applyApproach(1),
+      onLeaveBack: () => applyApproach(0),
     });
     function applyApproach(a) {
-      const top = Math.max(0, root.getBoundingClientRect().top);
-      stage.style.transform = top > 0 ? `translate3d(0, ${-top}px, 0)` : "";
+      // Pin with CSS (position: fixed) rather than a per-frame translate: a translate read from the
+      // section's rect went stale on fast scrolls and left the stage parked off-screen (a blank room).
+      if (a > 0 && a < 1) stage.dataset.approach = "true";
+      else delete stage.dataset.approach;
       // Only hide while Work is actually mounted and pinned underneath; otherwise (refresh, deep link,
       // Work not loaded yet) a transparent stage would leave a bare red page.
       const work = document.getElementById("work");
