@@ -1,8 +1,6 @@
-/* Page loader: a red-grid corridor in CSS 3D while loading; at 100% the Work tunnel (WebGL) with its
-   project cards takes over, and START walks the camera down the corridor into the page. */
+/* Page loader: on a plain ground, HZ built from tiles that uncover with the progress; at 100% the
+   finished HZ holds for a beat and the loader wipes off upward. */
 .overlay {
-  --depth: 2400px;
-  --tile: 140px;
   --grid: color-mix(in srgb, var(--accent) 32%, transparent);
   position: fixed;
   inset: 0;
@@ -14,162 +12,44 @@
   animation: failOpen 0s 8s forwards;
 }
 
-.room {
+/* HZ at the centre. One monogram is painted from the first frame (so it counts as
+   early content); a grid of covers hides it and lifts tile by tile with the progress. */
+.markStage {
   position: absolute;
+  z-index: 2;
   inset: 0;
-  perspective: 620px;
-  perspective-origin: 50% 46%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
 }
 
-/* Slow breathing of the camera while waiting; the walk-in happens on .camera. */
-.drift {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
+
+.mark {
+  position: relative;
+  padding: .06em .1em;
+  font: 400 clamp(96px, 15vw, 270px)/.8 var(--font-bagke), sans-serif;
+  letter-spacing: -.055em;
 }
 
-.room { pointer-events: none; }
+.mark > span { display: block; }
 
-.camera {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.plane {
-  position: absolute;
-  backface-visibility: hidden;
-  /* Red grid on the walls, like the Work tunnel. */
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: var(--tile) var(--tile);
-  /* Complete from the first frame (a corridor still being drawn keeps Speed Index high); the grid
-     fades toward the end wall so far lines never alias into moire. */
-  -webkit-mask-image: linear-gradient(var(--toward), #000 0, rgba(0, 0, 0, .25) 70%, transparent 100%);
-  mask-image: linear-gradient(var(--toward), #000 0, rgba(0, 0, 0, .25) 70%, transparent 100%);
-}
-
-/* Each plane's local "toward the end wall" direction for the reveal mask. */
-.floor {
-  --toward: to top;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--depth);
-  transform-origin: 50% 100%;
-  transform: rotateX(90deg);
-  background-position: 50% 100%;
-}
-
-.ceiling {
-  --toward: to bottom;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: var(--depth);
-  transform-origin: 50% 0;
-  transform: rotateX(-90deg);
-  background-position: 50% 0;
-}
-
-.wallLeft {
-  --toward: to right;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--depth);
-  transform-origin: 0 50%;
-  transform: rotateY(90deg);
-}
-
-.wallRight {
-  --toward: to left;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: var(--depth);
-  transform-origin: 100% 50%;
-  transform: rotateY(-90deg);
-  background-position: 100% 0;
-}
-
-/* The end wall carries the monogram like a plaque; it lights up as the corridor is laid. */
-.endWall {
+.tiles {
   position: absolute;
   inset: 0;
   display: grid;
-  place-content: center;
-  justify-items: center;
-  transform: translateZ(calc(var(--depth) * -1));
-  transition: opacity 500ms ease;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
 }
 
-
-.endWall span {
-  font: 400 clamp(260px, 34vw, 620px)/.8 var(--font-bagke), sans-serif;
-  letter-spacing: -.055em;
+.tile {
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  box-shadow: inset 0 0 0 .5px var(--grid);
+  transition: transform 520ms cubic-bezier(.22, 1, .36, 1), opacity 520ms ease, background-color 160ms ease;
 }
 
-/* WebGL corridor (the Work tunnel with its project cards); replaces the CSS one once running. */
-.tunnel {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 700ms ease;
-  touch-action: none;
-}
-
-.overlay[data-gl="on"] .tunnel { opacity: 1; }
-.overlay[data-gl="on"] .room { display: none; }
-
-/* HZ at the tunnel's vanishing point (the WORK sign's place); START takes it at 100%. */
-.sign {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  display: none;
-  place-items: center;
-  font: 400 clamp(44px, 7vw, 127px)/.8 var(--font-bagke), sans-serif;
-  letter-spacing: -.055em;
-  pointer-events: none;
-  transition: opacity 500ms ease;
-}
-
-.overlay[data-gl="on"] .sign { display: grid; }
-.overlay[data-gl="on"] .start { top: 50%; }
-.overlay[data-state="ready"] .sign { opacity: 0; }
-
-/* Depth haze: the far end sinks into the room colour. */
-.fog {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 34% 30% at 50% 46%, color-mix(in srgb, var(--surface) 55%, transparent), transparent 70%),
-    radial-gradient(ellipse 120% 110% at 50% 46%, transparent 55%, color-mix(in srgb, var(--surface) 70%, transparent));
-  transition: opacity 600ms ease;
-}
-
-.overlay[data-state="enter"] .fog { opacity: 0; }
-
-.meta {
-  position: absolute;
-  z-index: 2;
-  font: 400 clamp(11px, .85vw, 15px)/1.4 var(--font-mono), monospace;
-  letter-spacing: .025em;
-}
-
-.identity {
-  inset: max(20px, env(safe-area-inset-top)) max(16px, 3vw) auto;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.caption { bottom: max(24px, env(safe-area-inset-bottom)); left: max(16px, 3vw); max-width: 56vw; }
+.tile[data-s="blink"] { background: color-mix(in srgb, var(--accent) 38%, var(--surface)); }
+.tile[data-s="flash"] { background: var(--accent); transition-duration: 0ms; }
+.tile[data-s="open"] { transform: scale(.2); opacity: 0; }
 
 .counterMask {
   position: absolute;
@@ -184,46 +64,6 @@
   transition: opacity 500ms ease;
 }
 
-
-/* START takes the monogram's place on the end wall: same face, same size; HZ steps back. */
-.overlay[data-state="ready"] .endWall { opacity: 0; }
-.overlay[data-state="ready"] .counterMask { opacity: .35; }
-
-.start {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 46%;
-  overflow: hidden;
-  padding: .04em .06em;
-  transform: translate(-50%, -50%);
-  /* Matches the plaque as projected: 34vw x perspective / (perspective + depth). */
-  font: 400 clamp(44px, 7vw, 127px)/.8 var(--font-bagke), sans-serif;
-  letter-spacing: -.055em;
-  pointer-events: none;
-}
-
-.start[data-on="true"] { pointer-events: auto; }
-
-.startButton {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-}
-
-.startButton span {
-  display: block;
-  transform: translateY(110%);
-  transition: transform 700ms 120ms cubic-bezier(.22, 1, .36, 1), color 250ms ease;
-}
-
-.start[data-on="true"] .startButton span { transform: none; }
-.startButton:hover span, .startButton:focus-visible span { color: var(--accent); }
-.startButton:focus-visible { outline: none; }
 
 .status, .skip:not(:focus-visible) {
   position: absolute;
@@ -253,8 +93,7 @@
 @keyframes failOpen { to { visibility: hidden; pointer-events: none; } }
 
 @media (max-width: 640px) {
-  .overlay { --tile: 110px; }
-  .room { perspective: 420px; }
+  .mark { font-size: 27vw; }
   .counterMask {
     bottom: max(20px, env(safe-area-inset-bottom));
     right: max(16px, 3vw);
@@ -263,5 +102,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .startButton span { transition: none; }
+  .tile { transition: none; }
 }

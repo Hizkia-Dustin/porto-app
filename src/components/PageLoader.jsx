@@ -24,15 +24,15 @@ const PRELOAD = [
 const CHUNKS = [() => import("./AboutAtrium"), () => import("./WorkSection"), () => import("./ContactRoom")];
 // The three gated sections report data-webgl="ready" (or "unavailable") once built and compiled.
 const SECTION_COUNT = 3;
-// Corridor depth in px; matches --depth in PageLoader.module.css.
-const DEPTH = 2400;
+// HZ is uncovered tile by tile as loading advances (a grid of covers over one painted monogram).
+const TILE_COLS = 8;
+const TILE_ROWS = 5;
+const TILES = Array.from({ length: TILE_COLS * TILE_ROWS }, (_, index) => index);
 
 export default function PageLoader() {
   const overlay = useRef(null);
   const counter = useRef(null);
-  const tunnelCanvas = useRef(null);
-  const startButton = useRef(null);
-  const enter = useRef(() => {});
+  const leave = useRef(() => {});
   const [ready, setReady] = useState(false);
   const [finished, setFinished] = useState(false);
   const lenis = useLenis();
@@ -56,6 +56,29 @@ export default function PageLoader() {
     let countTween;
     const timers = new Set();
     const progress = { value: 0 };
+    const later = (callback, ms) => {
+      const timer = setTimeout(() => { timers.delete(timer); callback(); }, ms);
+      timers.add(timer);
+    };
+
+    // The monogram's tiles: a random order to uncover them in, and a restless scan over the covered ones.
+    const tiles = [...screen.querySelectorAll(`.${styles.tile}`)];
+    const order = tiles.map((_, index) => index).sort(() => Math.random() - 0.5);
+    let uncovered = 0;
+    const uncover = (count) => {
+      while (uncovered < count) {
+        const tile = tiles[order[uncovered++]];
+        tile.dataset.s = "flash";
+        later(() => { tile.dataset.s = "open"; }, motion.matches ? 0 : 150);
+      }
+    };
+    const scan = motion.matches ? 0 : setInterval(() => {
+      const covered = tiles.filter((tile) => !tile.dataset.s);
+      if (!covered.length) return;
+      const tile = covered[Math.floor(Math.random() * covered.length)];
+      tile.dataset.s = "blink";
+      later(() => { if (tile.dataset.s === "blink") delete tile.dataset.s; }, 240);
+    }, 90);
 
     // The loader always reveals the top of the page. Restoring a deep scroll position on refresh would
     // land inside sections whose 3D scenes have not mounted yet (a bare red page).
@@ -77,47 +100,25 @@ export default function PageLoader() {
       restore();
       setFinished(true);
     };
-    // JavaScript runs, so the CSS fail-safe that hides a stuck loader is no longer needed: START decides.
+    // JavaScript runs, so the CSS fail-safe that hides a stuck loader is no longer needed.
     screen.style.animation = "none";
-    // At 100%, with every asset loaded and the 3D sections compiled, the corridor becomes the Work
-    // tunnel itself and its project cards fly out (WebGL). Before that, and without a GPU, the light
-    // CSS corridor stays. The module downloads now so it is ready at 100%.
     // Without a GPU the 3D rooms show their static fallbacks, so there is nothing to preload or compile:
     // skip the 3D assets and the section warm-up, and let the sections mount on approach as usual.
     const lite = softwareGpu();
-    const tunnel = { cameraZ: 8 };
-    let stopTunnel = () => {};
-    const tunnelModule = lite ? null : import("../lib/loaderTunnel").catch(() => null);
-    const startTunnel = () => tunnelModule?.then((module) => {
-      if (!module || disposed || completed || entering) return;
-      try {
-        stopTunnel = module.startLoaderTunnel(tunnelCanvas.current, screen, tunnel);
-        screen.dataset.gl = "on";
-      } catch { /* WebGL refused: keep the CSS corridor. */ }
-    });
-    let entering = false;
-    // START: the click is also the gesture that lets the browser play the music.
-    const walkIn = () => {
-      if (disposed || completed || entering) return;
-      entering = true;
-      countTween?.kill();
+    let leaving = false;
+    // At 100% (or on skip) the loader wipes off upward, the complete HZ riding up with it.
+    const wipeOut = (hold = 0) => {
+      if (disposed || completed || leaving) return;
+      leaving = true;
+      clearInterval(scan);
       if (motion.matches) { finish(); return; }
-      screen.dataset.state = "enter";
-      exitTimeline = gsap.timeline({ onComplete: finish })
-        .to(screen.querySelectorAll(`.${styles.counterMask}, .${styles.start}`), {
-          opacity: 0, y: -12, duration: 0.3, stagger: 0.03, ease: "power2.in",
-        }, 0)
-        // Glide down the corridor, easing in and out, while HZ comes a little closer...
-        .to(screen.querySelector(`.${styles.camera}`), {
-          z: DEPTH * 0.72, duration: 1.9, ease: "power2.inOut",
-        }, 0.05)
-        .to(tunnel, { cameraZ: -12, duration: 1.9, ease: "power2.inOut" }, 0.05)
-        .fromTo(screen.querySelector(`.${styles.sign}`), { scale: 1 }, { scale: 1.7, duration: 1.9, ease: "power2.inOut" }, 0.05)
-        // ...while the corridor dissolves into the page.
-        .to(screen, { opacity: 0, duration: 0.6, ease: "power1.in" }, 1.4);
+      exitTimeline = gsap.timeline({ onComplete: finish, delay: hold })
+        .to(counter.current, { opacity: 0, y: -12, duration: 0.3, ease: "power2.in" }, 0)
+        .fromTo(screen, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.95, ease: "power3.inOut" }, 0.1)
+        .to(screen.querySelector(`.${styles.mark}`), { yPercent: -60, duration: 0.95, ease: "power3.inOut" }, 0.1);
     };
-    enter.current = walkIn;
-    const onKey = (event) => { if (event.key === "Escape") walkIn(); };
+    leave.current = () => wipeOut();
+    const onKey = (event) => { if (event.key === "Escape") wipeOut(); };
     document.addEventListener("keydown", onKey);
     motion.addEventListener("change", finish);
 
@@ -132,6 +133,7 @@ export default function PageLoader() {
         value, duration: motion.matches ? 0 : 0.45, ease: "power2.out",
         onUpdate: () => {
           counter.current.textContent = `${Math.round(progress.value)}%`;
+          uncover(Math.round(progress.value / 100 * tiles.length));
         },
       });
     };
@@ -165,30 +167,31 @@ export default function PageLoader() {
       check();
     });
 
-    const showStart = () => {
-      if (disposed || completed || screen.dataset.state !== "loading") return;
+    const complete = () => {
+      if (disposed || completed || leaving) return;
       update(100);
-      screen.dataset.state = "ready";
+      clearInterval(scan);
+      uncover(tiles.length);
       setReady(true);
-      startTunnel();
-      requestAnimationFrame(() => startButton.current?.focus({ preventScroll: true }));
+      // A beat on the finished HZ, then the wipe.
+      wipeOut(0.55);
     };
     const reveal = async () => {
       await assets;
       if (disposed || completed) return;
       if (!lite) await sectionsReady();
-      // One idle frame so the freshly compiled scenes settle before START appears.
+      // One idle frame so the freshly compiled scenes settle before the page is revealed.
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      showStart();
+      complete();
     };
     reveal();
-    // Failed assets or a slow connection must never trap the visitor: offer START anyway.
-    const watchdog = setTimeout(showStart, 20000);
+    // Failed assets or a slow connection must never trap the visitor: reveal the page anyway.
+    const watchdog = setTimeout(complete, 20000);
     timers.add(watchdog);
 
     return () => {
       disposed = true;
-      stopTunnel();
+      clearInterval(scan);
       exitTimeline?.kill();
       countTween?.kill();
       timers.forEach(clearTimeout);
@@ -202,30 +205,19 @@ export default function PageLoader() {
 
   return (
     <>
-      <div className={styles.overlay} ref={overlay} data-page-loader data-lenis-prevent data-state="loading">
-        {/* A tiled museum corridor in CSS 3D: floor, ceiling and walls recede to an end wall. */}
-        <div className={styles.room} aria-hidden="true">
-          <div className={styles.drift}>
-            <div className={styles.camera}>
-              <div className={`${styles.plane} ${styles.floor}`} />
-              <div className={`${styles.plane} ${styles.ceiling}`} />
-              <div className={`${styles.plane} ${styles.wallLeft}`} />
-              <div className={`${styles.plane} ${styles.wallRight}`} />
-              <div className={styles.endWall}><span>HZ</span></div>
+      <div className={styles.overlay} ref={overlay} data-page-loader data-lenis-prevent>
+        {/* The monogram, painted from the first frame; covers lift off it tile by tile as loading advances. */}
+        <div className={styles.markStage} aria-hidden="true">
+          <div className={styles.mark} style={{ "--cols": TILE_COLS, "--rows": TILE_ROWS }}>
+            <span>HZ</span>
+            <div className={styles.tiles}>
+              {TILES.map((index) => <i key={index} className={styles.tile} />)}
             </div>
           </div>
-          <div className={styles.fog} />
         </div>
-        <canvas className={styles.tunnel} ref={tunnelCanvas} aria-hidden="true" />
-        <div className={styles.sign} aria-hidden="true">HZ</div>
-        <span className={styles.status} role="status">{ready ? "Portfolio siap. Tekan Start untuk masuk." : "Memuat portfolio Hizkia Dustin…"}</span>
+        <span className={styles.status} role="status">{ready ? "Portfolio siap." : "Memuat portfolio Hizkia Dustin…"}</span>
         <div className={styles.counterMask} aria-hidden="true"><span ref={counter}>0%</span></div>
-        <div className={styles.start} data-on={ready}>
-          <button ref={startButton} className={`${styles.startButton} cursor-target`} type="button" data-cursor-label="ENTER" data-sfx="none" aria-label="Start: masuk ke portfolio, musik menyala" onClick={() => enter.current()} disabled={!ready} tabIndex={ready ? 0 : -1}>
-            <span>START</span>
-          </button>
-        </div>
-        {!ready && <button className={styles.skip} type="button" onClick={() => enter.current()}>Lewati intro</button>}
+        {!ready && <button className={styles.skip} type="button" onClick={() => leave.current()}>Lewati intro</button>}
       </div>
       <noscript><style>{`.${styles.overlay}{display:none}`}</style></noscript>
     </>
