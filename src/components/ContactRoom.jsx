@@ -8,7 +8,7 @@ import { useLenis } from "lenis/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { contact, whatsappHref } from "../data/contact.mjs";
 import { SITE } from "../lib/site.mjs";
-import { STATUES } from "../lib/statueList.mjs";
+import { MODEL_CREDITS } from "../lib/credits.mjs";
 import { BLINDS, FOCUS, LIGHTS, SCREEN_CENTER, handoffCamera, roomTiles, sampleContactRoom } from "../lib/contactRoom.mjs";
 import { getTheme, subscribeTheme } from "../lib/theme";
 import { playSfx } from "../lib/sound";
@@ -50,14 +50,6 @@ const ROOM_THEME = {
   },
 };
 
-const CREDITS = [
-  ["Stylized Workplace", "SantyFrow", "https://sketchfab.com/3d-models/stylized-workplace-0860a86d4d644b2184e301bab28b5267"],
-  ["Retro computer", "Urpo", "https://sketchfab.com/3d-models/retro-computer-f844c0357d284fd8baa1435e9ff31bb2"],
-  ["Redmi Note 11", "fawnswing", "https://sketchfab.com/3d-models/handphone-xiaomi-redmi-note-11-3d-model-c5ff287b263149b9a5a624664a811980"],
-].map(([title, author, href]) => [title, author, href, "CC BY 4.0"]).concat(
-  // Museum statues (decimated and re-coloured for the About room).
-  STATUES.map(({ title, author, href, license }) => [title, author, href, license]),
-);
 
 function cssFont(variable, fallback) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
@@ -844,7 +836,7 @@ export default function ContactRoom() {
           ))}
           <p>
             3D:{" "}
-            {CREDITS.map(([title, author, href, license]) => (
+            {MODEL_CREDITS.map(([title, author, href, license]) => (
               <a key={href} href={href} target="_blank" rel="noopener noreferrer">{title} by {author} ({license})</a>
             ))}
           </p>
