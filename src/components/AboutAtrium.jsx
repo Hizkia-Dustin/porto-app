@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { ArrowRight, ZoomOut } from "lucide-react";
+import { ZoomOut } from "lucide-react";
+import HzArrow from "./HzArrow";
 import { useLenis } from "lenis/react";
 import ShuffleText from "./ShuffleText";
 import { ABOUT_LEG_COUNT, ABOUT_SCROLL_SEGMENTS, createAboutJourney, scrollToTravel } from "../lib/aboutJourney.mjs";
@@ -793,7 +794,11 @@ export default function AboutAtrium() {
             // Canvas type hands over to the HTML panel, so the two layouts never overlap.
             const htmlShown = finalOpacity > 0 && element.style.visibility !== "hidden";
             panel.leafText[leafIndex].opacity = htmlShown ? 1 - THREE.MathUtils.smoothstep(finalOpacity, 0.05, 0.55) : 1;
-            element.inert = (!isExhibitTarget && distance > 0.25) || (activeZoom && !isThisLeafTarget);
+            // A faded panel keeps its last projected spot, often over the totems: it must not catch the cursor
+            // (the "BACA" label at the Tech Stack) or keyboard focus while it is not really there.
+            const present = htmlShown && finalOpacity >= 0.5;
+            element.style.pointerEvents = present ? "" : "none";
+            element.inert = !present || (!isExhibitTarget && distance > 0.25) || Boolean(activeZoom && !isThisLeafTarget);
           });
         });
         setActiveStop(Math.round(travel));
@@ -894,6 +899,8 @@ export default function AboutAtrium() {
       resize();
       camera.updateMatrixWorld();
       projectPanel(copy, panelCorners, camera, width, height);
+      // Compile shaders behind the page loader so entering the atrium does not stall on first frame.
+      renderer.compile(scene, camera);
       section.dataset.webgl = "ready";
       cleanup = () => {
         unbindTheme();
@@ -1014,7 +1021,7 @@ export default function AboutAtrium() {
                 {row.href && (
                   <a className={`${styles.museumAction} cursor-target`} href={row.href} target="_blank" rel="noopener noreferrer" data-cursor-label="CONNECT">
                     <span>{row.handle || row.role}</span>
-                    <ArrowRight size={16} aria-hidden="true" />
+                    <HzArrow size={16} />
                   </a>
                 )}
               </>
@@ -1045,9 +1052,9 @@ export default function AboutAtrium() {
       <nav className={`${styles.roomNavigation} ${zoomedLeaf ? styles.roomNavHidden : ""}`} aria-label="Explore the About room">
         <span>{activeStop === ABOUT_LEG_COUNT ? "02 / ABOUT" : `${String(activeStop + 2).padStart(2, "0")} / ${roomStops[activeStop]}`}</span>
         <span className={styles.roomProgress} aria-hidden="true"><i /></span>
-        {activeStop > 0 && <button type="button" onClick={() => navigateRoom((activeStop - 1) / ABOUT_SCROLL_SEGMENTS)} aria-label="Previous exhibit">&larr;</button>}
+        {activeStop > 0 && <button type="button" onClick={() => navigateRoom((activeStop - 1) / ABOUT_SCROLL_SEGMENTS)} aria-label="Previous exhibit"><HzArrow direction="left" size={16} /></button>}
         <button className="cursor-target" type="button" onClick={() => navigateRoom((activeStop + 1) / ABOUT_SCROLL_SEGMENTS, activeStop === ABOUT_LEG_COUNT)}>
-          {activeStop === ABOUT_LEG_COUNT ? "CONTINUE TO WORK" : activeStop === 6 ? "BACK TO ABOUT" : `EXPLORE ${roomStops[activeStop + 1]}`} <ArrowRight size={18} aria-hidden="true" />
+          {activeStop === ABOUT_LEG_COUNT ? "CONTINUE TO WORK" : activeStop === 6 ? "BACK TO ABOUT" : `EXPLORE ${roomStops[activeStop + 1]}`} <HzArrow size={16} />
         </button>
       </nav>
       </div>
