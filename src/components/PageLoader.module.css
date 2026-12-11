@@ -2,10 +2,9 @@
    (--p, 0 to 1); START walks the camera down the corridor into the page. */
 .overlay {
   --depth: 2400px;
-  --tile: 120px;
+  --tile: 64px;
   --p: 0;
-  --grout: color-mix(in srgb, var(--ink) 16%, var(--surface));
-  --glaze: color-mix(in srgb, var(--ink) 4%, var(--surface));
+  --grid: color-mix(in srgb, var(--accent) 36%, transparent);
   position: fixed;
   inset: 0;
   z-index: 100000;
@@ -31,6 +30,10 @@
   animation: drift 9s ease-in-out infinite alternate;
 }
 
+/* Only the cards take the pointer; the corridor's layers sit in front of the deep ones otherwise. */
+.room { pointer-events: none; }
+.box { pointer-events: auto; }
+
 .camera {
   position: absolute;
   inset: 0;
@@ -41,11 +44,10 @@
 .plane {
   position: absolute;
   backface-visibility: hidden;
-  /* Glazed tiles with grout, like the Contact room's wall. */
-  background-color: var(--glaze);
+  /* Red grid on the walls, like the Work tunnel. */
   background-image:
-    linear-gradient(var(--grout) 4px, transparent 4px),
-    linear-gradient(90deg, var(--grout) 4px, transparent 4px);
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: var(--tile) var(--tile);
   /* Laid a whole course at a time, from the threshold toward the end wall. */
   --laid: round(down, calc(var(--p) * var(--depth)), var(--tile));
@@ -116,6 +118,127 @@
 }
 
 
+/* The Work tunnel's monolith cards as CSS boxes: 768x480 faces, depth 10% of the width, red edges. */
+.box, .dust {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+}
+
+
+.box {
+  --h: calc(var(--w) * .625);
+  --th: calc(var(--w) * .1);
+  transform-style: preserve-3d;
+  font-size: calc(var(--w) / 52);
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform, opacity;
+}
+
+.box[data-held] { cursor: grabbing; }
+.box[data-held] .face { border-color: #ff4c4c; }
+
+.face {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 76, 76, .65);
+  background: #0c100e;
+  backface-visibility: hidden;
+}
+
+.spec, .back {
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+}
+
+/* Spec face: dot matrix, inner frame, header, crosshair emblem with the id, barcode. */
+.spec {
+  display: flex;
+  justify-content: space-between;
+  padding: 5.5% 4.2%;
+  background:
+    radial-gradient(rgba(75, 95, 85, .35) 1px, transparent 1.4px) 0 0 / 4.2% 6.7%,
+    #0a0d0c;
+  box-shadow: inset 0 0 0 calc(var(--w) * .021) #0a0d0c, inset 0 0 0 calc(var(--w) * .024) rgba(90, 115, 105, .5);
+  color: #8a9e94;
+  font-family: var(--font-mono), monospace;
+  transform: translateZ(calc(var(--th) / 2));
+}
+
+.spec b { font-weight: 400; font-size: 1em; letter-spacing: .02em; white-space: nowrap; }
+
+.emblem {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  display: grid;
+  place-items: center;
+  width: 18%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(100, 130, 115, .6);
+  border-radius: 50%;
+  outline: 1px dashed rgba(100, 130, 115, .45);
+  outline-offset: calc(var(--w) * .03);
+  color: #fafafa;
+  font: 700 3.3em/1 var(--font-mono), monospace;
+  transform: translate(-50%, -50%);
+}
+
+/* Crosshair through the emblem. */
+.emblem::before {
+  position: absolute;
+  inset: -40%;
+  content: "";
+  background:
+    linear-gradient(rgba(100, 130, 115, .6), rgba(100, 130, 115, .6)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(100, 130, 115, .6), rgba(100, 130, 115, .6)) 0 50% / 100% 1px no-repeat;
+  -webkit-mask: radial-gradient(circle, transparent 24%, #000 25%);
+  mask: radial-gradient(circle, transparent 24%, #000 25%);
+}
+
+.spec u {
+  position: absolute;
+  right: 4.2%;
+  bottom: 6%;
+  width: 16%;
+  height: 6%;
+  background: repeating-linear-gradient(90deg, rgba(220, 240, 230, .75) 0 3px, transparent 3px 6px, rgba(220, 240, 230, .75) 6px 7px, transparent 7px 10px);
+}
+
+.back { transform: rotateY(180deg) translateZ(calc(var(--th) / 2)); }
+
+.sideL, .sideR {
+  width: var(--th);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--th) / -2);
+}
+
+.sideL { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+.sideR { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+
+.sideT, .sideB {
+  width: var(--w);
+  height: var(--th);
+  margin: calc(var(--th) / -2) 0 0 calc(var(--w) / -2);
+}
+
+.sideT { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+.sideB { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
+
+.dust {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate3d(var(--x), var(--y), var(--z));
+  opacity: calc(min(1, var(--p) * 2) * .55);
+}
+
 /* Depth haze: the far end sinks into the room colour. */
 .fog {
   position: absolute;
@@ -158,19 +281,21 @@
 }
 
 
-/* START takes the counter's place in the corner: 100% rolls up, START rolls in. */
-.counterMask { overflow: hidden; }
-.counterMask span { display: block; transition: transform 700ms cubic-bezier(.22, 1, .36, 1); }
-.overlay[data-state="ready"] .counterMask span { transform: translateY(-110%); }
+/* START takes the monogram's place on the end wall: same face, same size; HZ steps back. */
+.overlay[data-state="ready"] .endWall { opacity: 0; }
+.overlay[data-state="ready"] .counterMask { opacity: .35; }
 
 .start {
   position: absolute;
   z-index: 3;
-  bottom: max(24px, env(safe-area-inset-bottom));
-  right: max(24px, 3vw);
+  left: 50%;
+  top: 46%;
   overflow: hidden;
-  padding: .15em .1em;
-  font: 400 clamp(32px, 4vw, 68px)/1.35 var(--font-mono), monospace;
+  padding: .04em .06em;
+  transform: translate(-50%, -50%);
+  /* Matches the plaque as projected: 34vw x perspective / (perspective + depth). */
+  font: 400 clamp(44px, 7vw, 127px)/.8 var(--font-bagke), sans-serif;
+  letter-spacing: -.055em;
   pointer-events: none;
 }
 
@@ -192,10 +317,8 @@
   transition: transform 700ms 120ms cubic-bezier(.22, 1, .36, 1), color 250ms ease;
 }
 
-.startButton i { display: inline-block; font-style: normal; transition: transform 400ms cubic-bezier(.22, 1, .36, 1); }
 .start[data-on="true"] .startButton span { transform: none; }
 .startButton:hover span, .startButton:focus-visible span { color: var(--accent); }
-.startButton:hover i, .startButton:focus-visible i { transform: translateX(.25em); }
 .startButton:focus-visible { outline: none; }
 
 .status, .skip:not(:focus-visible) {
@@ -231,9 +354,9 @@
 @keyframes failOpen { to { visibility: hidden; pointer-events: none; } }
 
 @media (max-width: 640px) {
-  .overlay { --tile: 110px; }
+  .overlay { --tile: 48px; }
   .room { perspective: 420px; }
-  .counterMask, .start {
+  .counterMask {
     bottom: max(20px, env(safe-area-inset-bottom));
     right: max(16px, 3vw);
     font-size: clamp(28px, 8vw, 44px);
@@ -242,5 +365,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .drift { animation: none; }
-  .startButton span, .counterMask span { transition: none; }
+  .startButton span { transition: none; }
 }
