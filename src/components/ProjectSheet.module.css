@@ -128,10 +128,40 @@
   cursor: pointer;
   transition: color 160ms ease;
 }
-.actions a { color: var(--accent); margin-right: 10px; }
+.actions a { color: var(--accent); margin-right: 10px; white-space: nowrap; }
 .actions a:hover, .actions button:hover, .actions a:focus-visible, .actions button:focus-visible { color: var(--accent); }
 .actions a:focus-visible, .actions button:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
-.actions span { opacity: .6; }
+/* Pager: 03 ━ ╸╸╸╸╸╸ 07, no boxes, the current project as the long accent tick. */
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.actions .pager button {
+  padding: 10px 4px;
+  border: 0;
+  color: inherit;
+  opacity: .7;
+  transition: opacity 160ms ease, color 160ms ease;
+}
+.actions .pager button:hover, .actions .pager button:focus-visible { opacity: 1; color: var(--accent); }
+.pagerNow {
+  font: 400 1.35rem/1 var(--font-bagke), sans-serif;
+  letter-spacing: .02em;
+  color: var(--accent);
+}
+.pagerTotal { opacity: .5; }
+.pagerTicks { display: inline-flex; align-items: center; gap: 4px; }
+.pagerTicks i {
+  display: block;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  opacity: .35;
+  transition: width 420ms cubic-bezier(.22, 1, .36, 1), opacity 240ms ease, background-color 240ms ease;
+}
+.pagerTicks i[data-on="true"] { width: 26px; height: 2px; opacity: 1; background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .pagerTicks i { transition: none; } }
 .close { margin-left: auto; }
 .close kbd { margin-left: 8px; font: inherit; opacity: .55; }
 

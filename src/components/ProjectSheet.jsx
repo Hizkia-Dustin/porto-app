@@ -106,9 +106,16 @@ export default function ProjectSheet({ index, onClose, onNavigate }) {
             {project.link ? (
               <a className="cursor-target" href={project.link} target="_blank" rel="noopener noreferrer" data-cursor-label="VISIT">VIEW LIVE <HzArrow direction="out" size={12} /></a>
             ) : null}
-            <button type="button" className="cursor-target" onClick={() => onNavigate(-1)} aria-label="Previous project"><HzArrow direction="left" size={14} /></button>
-            <span>{number}</span>
-            <button type="button" className="cursor-target" onClick={() => onNavigate(1)} aria-label="Next project"><HzArrow size={14} /></button>
+            {/* Pager: index, a tick per project (the current one drawn long in accent), total. */}
+            <div className={styles.pager} role="group" aria-label={`Project ${number}`}>
+              <button type="button" className="cursor-target" onClick={() => onNavigate(-1)} aria-label="Previous project" data-cursor-label="PREV"><HzArrow direction="left" size={14} /></button>
+              <span className={styles.pagerNow}>{project.id}</span>
+              <span className={styles.pagerTicks} aria-hidden="true">
+                {projects.map(item => <i key={item.id} data-on={item.id === project.id} />)}
+              </span>
+              <span className={styles.pagerTotal}>{String(total).padStart(2, "0")}</span>
+              <button type="button" className="cursor-target" onClick={() => onNavigate(1)} aria-label="Next project" data-cursor-label="NEXT"><HzArrow size={14} /></button>
+            </div>
             <button type="button" ref={closeRef} className={`${styles.close} cursor-target`} onClick={requestClose} data-cursor-label="CLOSE" data-sfx="custom">CLOSE <kbd>ESC</kbd></button>
           </nav>
         </article>
