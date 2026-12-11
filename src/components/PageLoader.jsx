@@ -129,8 +129,6 @@ export default function PageLoader() {
         value, duration: motion.matches ? 0 : 0.45, ease: "power2.out",
         onUpdate: () => {
           counter.current.textContent = `${Math.round(progress.value)}%`;
-          // The corridor's tiles are laid from the threshold toward the end wall as loading advances.
-          screen.style.setProperty("--p", (progress.value / 100).toFixed(4));
         },
       });
     };

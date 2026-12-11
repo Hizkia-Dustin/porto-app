@@ -1,9 +1,8 @@
-/* Page loader: a tiled museum corridor in CSS 3D. Tiles are laid toward the end wall as assets load
-   (--p, 0 to 1); START walks the camera down the corridor into the page. */
+/* Page loader: a red-grid corridor in CSS 3D while loading; at 100% the Work tunnel (WebGL) with its
+   project cards takes over, and START walks the camera down the corridor into the page. */
 .overlay {
   --depth: 2400px;
   --tile: 140px;
-  --p: 0;
   --grid: color-mix(in srgb, var(--accent) 32%, transparent);
   position: fixed;
   inset: 0;
@@ -46,10 +45,10 @@
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: var(--tile) var(--tile);
-  /* Laid a whole course at a time, from the threshold toward the end wall. */
-  --laid: round(down, calc(var(--p) * var(--depth)), var(--tile));
-  -webkit-mask-image: linear-gradient(var(--toward), #000 0, rgba(0, 0, 0, .25) 70%, transparent var(--laid));
-  mask-image: linear-gradient(var(--toward), #000 0, rgba(0, 0, 0, .25) 70%, transparent var(--laid));
+  /* Complete from the first frame (a corridor still being drawn keeps Speed Index high); the grid
+     fades toward the end wall so far lines never alias into moire. */
+  -webkit-mask-image: linear-gradient(var(--toward), #000 0, rgba(0, 0, 0, .25) 70%, transparent 100%);
+  mask-image: linear-gradient(var(--toward), #000 0, rgba(0, 0, 0, .25) 70%, transparent 100%);
 }
 
 /* Each plane's local "toward the end wall" direction for the reveal mask. */
@@ -104,7 +103,6 @@
   place-content: center;
   justify-items: center;
   transform: translateZ(calc(var(--depth) * -1));
-  opacity: calc(var(--p) * var(--p));
   transition: opacity 500ms ease;
 }
 
