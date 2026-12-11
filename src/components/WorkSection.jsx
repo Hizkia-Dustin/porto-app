@@ -18,6 +18,7 @@ import { bindSceneTheme } from "../lib/sceneTheme";
 import { useTheme } from "../lib/theme";
 import { createTunnelCards } from "../lib/tunnelCards";
 import { playSfx } from "../lib/sound";
+import { softwareGpu } from "../lib/gpu.mjs";
 
 const MARQUEE_COPIES = 16;
 
@@ -100,6 +101,7 @@ export default function WorkSection() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let renderer;
     try {
+      if (softwareGpu()) throw new Error("software WebGL");
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     } catch {
       root.dataset.webgl = "unavailable";

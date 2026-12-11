@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { playSfx } from '../lib/sound';
 import './Topography.css';
+import { softwareGpu } from '../lib/gpu.mjs';
 
 const FOV = 0.32;
 const ORBIT = 9;
@@ -743,6 +744,8 @@ const Topography = ({
     const container = containerRef.current;
     const canvas = canvasRef.current;
     const ratio = Math.min(settingsRef.current.dpr || window.devicePixelRatio || 1, 2);
+    // No terrain on a software rasteriser: the hero keeps its shade and type, and the page stays responsive.
+    if (softwareGpu()) return undefined;
     const gl = canvas?.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: true,

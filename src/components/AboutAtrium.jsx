@@ -9,6 +9,7 @@ import ShuffleText from "./ShuffleText";
 import { ABOUT_LEG_COUNT, createAboutJourney, scrollToTravel, stopToScroll } from "../lib/aboutJourney.mjs";
 import { floorHeight as floorY, groundedBoxGeometry, floorShadowGeometry } from "../lib/aboutGeometry.mjs";
 import { museumExhibits, roomStops } from "../lib/aboutExhibits.mjs";
+import { softwareGpu } from "../lib/gpu.mjs";
 import { createAboutParticles } from "../lib/aboutParticles.mjs";
 import { createAboutLighting } from "../lib/aboutLighting.mjs";
 import { addArchiveFurniture } from "../lib/aboutSculpture.mjs";
@@ -124,6 +125,7 @@ export default function AboutAtrium() {
       if (disposed) { document.fonts.delete(font); return; }
       let renderer;
       try {
+        if (softwareGpu()) throw new Error("software WebGL");
         renderer = new THREE.WebGLRenderer({ canvas: canvasRef.current, alpha: true, antialias: true });
       } catch {
         section.dataset.webgl = "unavailable";

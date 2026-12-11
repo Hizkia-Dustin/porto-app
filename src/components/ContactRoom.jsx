@@ -14,6 +14,7 @@ import { getTheme, subscribeTheme } from "../lib/theme";
 import { playSfx } from "../lib/sound";
 import HzArrow from "./HzArrow";
 import styles from "./ContactRoom.module.css";
+import { softwareGpu } from "../lib/gpu.mjs";
 
 const ROOM = "/assets/contact-room";
 // Bump when blender/build_contact_room.py re-exports, so browsers skip the cached GLB.
@@ -287,6 +288,7 @@ export default function ContactRoom() {
 
     let renderer;
     try {
+      if (softwareGpu()) throw new Error("software WebGL");
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     } catch {
       root.dataset.webgl = "unavailable"; // lets the page loader stop waiting for this section
