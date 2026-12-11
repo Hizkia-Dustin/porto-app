@@ -12,7 +12,7 @@ import { museumExhibits, roomStops } from "../lib/aboutExhibits.mjs";
 import { createAboutParticles } from "../lib/aboutParticles.mjs";
 import { createAboutLighting } from "../lib/aboutLighting.mjs";
 import { addArchiveFurniture } from "../lib/aboutSculpture.mjs";
-import { addMuseumPeople } from "../lib/aboutPeople.mjs";
+import { loadStatues, placeStatues } from "../lib/aboutStatues.mjs";
 import { playSfx } from "../lib/sound";
 import { bindSceneTheme } from "../lib/sceneTheme";
 import styles from "./Portfolio.module.css";
@@ -109,6 +109,8 @@ export default function AboutAtrium() {
     let cleanup = () => {};
 
     async function init() {
+      // Statues download alongside the font; the scene waits for them before it reports ready.
+      const statuesLoading = loadStatues().catch(() => []);
       const font = new FontFace("AtriumDisplay", "url(/fonts/Coluna.otf)");
       try { document.fonts.add(await font.load()); } catch { /* The system font remains usable if the asset fails. */ }
       if (disposed) { document.fonts.delete(font); return; }
@@ -350,7 +352,14 @@ export default function AboutAtrium() {
       // People keep their own colours when the light theme re-inks the room.
       Object.values(figurePalette).forEach(m => { m.userData.keepColor = true; });
       addArchiveFurniture(scene, museumExhibits[0], figurePalette, contactShadow);
-      addMuseumPeople(scene, codeTotem.target, designTotem.target, museumExhibits, figurePalette, contactShadow);
+      const statues = await statuesLoading;
+      if (disposed) {
+        statues.forEach(statue => statue.geometry.dispose());
+        renderer.dispose();
+        document.fonts.delete(font);
+        return;
+      }
+      const unbindStatues = placeStatues(scene, statues, { lighting, materials, textures, groundedBlock, contactShadow, plinthSurface: black });
       const stackCorners = codeTotem.corners;
       const plateCanvas = document.createElement("canvas");
       plateCanvas.width = plateCanvas.height = 4;
@@ -904,6 +913,7 @@ export default function AboutAtrium() {
       section.dataset.webgl = "ready";
       cleanup = () => {
         unbindTheme();
+        unbindStatues();
         cancelAnimationFrame(frame);
         observer.disconnect();
         intersection.disconnect();

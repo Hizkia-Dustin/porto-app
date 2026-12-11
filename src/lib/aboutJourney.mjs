@@ -1,4 +1,6 @@
 import { CatmullRomCurve3, MathUtils, Vector3 } from "three";
+import { floorHeight } from "./aboutGeometry.mjs";
+import { CENTERPIECE } from "./statueList.mjs";
 
 export const ABOUT_LEG_COUNT = 7;
 // Reserve one viewport after the return so the next section cannot enter mid-flight.
@@ -36,16 +38,26 @@ export function createAboutJourney(target, designTarget, galleryTargets = []) {
     };
   });
   const last = journey.gallery.at(-1) ?? journey.design;
+  // The way back circles the hall's centrepiece: south of it (between it and the panels), round its
+  // east side, then out past the right end of the profile wall and back along the opening walk. Eye height follows the
+  // sloped floor; the gaze stays on the sculpture until the wall comes back into view.
+  const [cx, cz] = CENTERPIECE.slot;
+  const eye = (x, z, lift = 2.6) => new Vector3(x, floorHeight(-z) + lift, z);
+  const centre = new Vector3(cx, floorHeight(-cz) + 2.3, cz);
   journey.return = {
-    // Go around the left end of the profile wall before returning to its front.
     camera: new CatmullRomCurve3([
-      last.camera.getPoint(1), new Vector3(-19, 1.5, -13),
-      new Vector3(-18, 0.8, -4), new Vector3(-9, 0.2, 1),
+      last.camera.getPoint(1),
+      eye(cx - 8, cz - 2.4), eye(cx - 4.2, cz - 7.2), eye(cx + 1.8, cz - 7.8),
+      eye(cx + 7.4, cz - 3.4), eye(cx + 8.4, cz + 3.4, 2.2),
+      // Out past the wall's right end, then back along the opening walk to the start.
+      new Vector3(11, 1.0, -8.2), new Vector3(8, 0.65, -4), new Vector3(3, 0.25, -1.2),
       journey.camera.getPoint(0),
     ]),
     look: new CatmullRomCurve3([
-      last.look.getPoint(1), new Vector3(-15, 0, -16),
-      new Vector3(-7, 0, -13), journey.look.getPoint(0),
+      last.look.getPoint(1),
+      centre, centre, centre, centre, centre, centre,
+      centre.clone().lerp(new Vector3(7, 0.8, -16), 0.5),
+      new Vector3(7, 0.8, -16), new Vector3(3, 0.3, -14),
       journey.look.getPoint(0),
     ]),
   };
