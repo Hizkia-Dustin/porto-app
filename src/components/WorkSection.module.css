@@ -14,8 +14,8 @@
   overflow: hidden;
   isolation: isolate;
   background: var(--work-bg);
-  /* Set by ContactRoom while it fades in: Work recedes into the computer screen (0.96 = HANDOFF_SCALE). */
-  transform: scale(calc(1 - .04 * var(--work-handoff, 0)));
+  /* Set by ContactRoom while it fades in: Work recedes into the computer screen (0.82 = HANDOFF_SCALE). */
+  transform: scale(calc(1 - .18 * var(--work-handoff, 0)));
 }
 
 .track {

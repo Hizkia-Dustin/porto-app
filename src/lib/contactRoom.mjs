@@ -7,7 +7,7 @@ const SCREEN_NORMAL = [0, 0.1115, 0.9938];
 // At this distance the screen's "WORK" matches the Work section's final frame 1:1.
 const MATCH_DISTANCE = 0.235;
 // Work shrinks to this scale while the contact stage fades in over it (see --work-handoff).
-export const HANDOFF_SCALE = 0.96;
+export const HANDOFF_SCALE = 0.82;
 // Zoom-out starts where the hand-off ends; still close enough that the screen fills a 16:9 viewport.
 const CLOSE_DISTANCE = MATCH_DISTANCE / HANDOFF_SCALE;
 
@@ -92,14 +92,15 @@ export function roomTiles(step = 0.18) {
 // Off-camera window blinds: they only exist to cut the window light into stripes.
 export const BLINDS = Array.from({ length: 14 }, (_, i) => [-2.4, 1.3 + i * 0.13, 1.0]);
 
-export const HOLD_CLOSE = 0.02;
+export const HOLD_CLOSE = 0;
 export const ZOOM_END = 0.8;
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-const smooth = (t) => t * t * (3 - 2 * t);
+// Starts moving straight away (matching the hand-off's shrink rate) and settles softly into the room.
+const smooth = (t) => 0.35 * t + 0.65 * t * t * (3 - 2 * t);
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 // Pull-back is a constant-rate change in apparent size: distance grows exponentially, not linearly.
 // Linear distance shrank the screen to half within the first few percent and read as a cut.
