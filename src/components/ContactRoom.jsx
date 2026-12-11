@@ -26,7 +26,7 @@ const HOTSPOTS = {
   hit_poster_linkedin: { label: "LINKEDIN", hint: contact.linkedin.handle },
   hit_poster_github: { label: "GITHUB", hint: contact.github.handle },
   hit_lamp: { label: "LAMPU", hint: "On / off" },
-  hit_cv: { label: "CV", hint: "Download PDF" },
+  hit_cv: { label: "DOWNLOAD CV", hint: "Klik untuk unduh PDF" },
 };
 // Wall pieces slide toward the viewer on hover; desk pieces lift up.
 const ON_WALL = new Set(["hit_poster_instagram", "hit_poster_github"]);
@@ -423,7 +423,8 @@ export default function ContactRoom() {
       if (disposed) return;
       const room = gltf.scene;
       // The pen on the desk is the CV hotspot.
-      const pen = room.getObjectByName("Cylinder.011");
+      // (GLTFLoader strips the dot from "Cylinder.011" when it sanitises node names.)
+      const pen = room.getObjectByName("Cylinder011");
       if (pen) pen.name = "hit_cv";
       const screenMat = new THREE.MeshBasicMaterial({ map: monitor.tex, toneMapped: false, alphaTest: 0.5 });
       const phoneMat = new THREE.MeshBasicMaterial({ map: phoneScreen.tex, toneMapped: false });

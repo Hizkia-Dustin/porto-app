@@ -181,6 +181,8 @@
   display: grid;
   gap: 5px;
   min-width: 200px;
+  /* Never shrink-wrap against the viewport edge: that clipped the title's last letters. */
+  width: max-content;
   padding: 0 4px 10px;
   isolation: isolate;
   white-space: nowrap;
