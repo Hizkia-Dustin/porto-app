@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import gsap from "gsap";
+import { useLenis } from "lenis/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { contact, whatsappHref } from "../data/contact.mjs";
 import { SITE } from "../lib/site.mjs";
@@ -188,6 +189,20 @@ export default function ContactRoom() {
   const [status, setStatus] = useState("loading");
   const [form, setForm] = useState({ name: "", message: "" });
   const [formError, setFormError] = useState("");
+  const lenis = useLenis();
+
+  // While a 3D object's panel is open the page must not scroll away under it.
+  useEffect(() => {
+    if (!panel) return;
+    if (lenis) {
+      lenis.stop();
+      return () => lenis.start();
+    }
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => { root.style.overflow = previous; };
+  }, [panel, lenis]);
 
   function flash(text) {
     setToast(text);

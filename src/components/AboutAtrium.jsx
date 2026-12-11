@@ -72,6 +72,13 @@ export default function AboutAtrium() {
   const wakeRef = useRef(null);
   const lenis = useLenis();
 
+  // Zoomed into an exhibit: hold the scroll so the camera journey does not move underneath it.
+  useEffect(() => {
+    if (!zoomedLeaf || !lenis) return;
+    lenis.stop();
+    return () => lenis.start();
+  }, [zoomedLeaf, lenis]);
+
   function handleZoomLeaf(target) {
     if (Boolean(target) !== Boolean(zoomedLeafRef.current) || (target && zoomedLeafRef.current && (target.exhibitIndex !== zoomedLeafRef.current.exhibitIndex || target.leafIndex !== zoomedLeafRef.current.leafIndex))) {
       playSfx("zoom-whoosh");
