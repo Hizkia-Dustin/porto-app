@@ -119,6 +119,8 @@ export default function Portfolio() {
           </nav>
         </header>
         <section className={styles.emptyStage} aria-label="Interactive topographic hero">
+          {/* The page's one real heading: the hero is drawn, so search engines and screen readers get it here. */}
+          <h1 className={styles.srOnly}>Hizkia Dustin Sitepu — Creative Developer &amp; UI/UX Enthusiast</h1>
           <div className={styles.topography}>
             <Topography
               dpr={1.25}
@@ -179,7 +181,7 @@ export default function Portfolio() {
         if (event.target === event.currentTarget) dialog.current.close();
       }}>
         <div className={styles.dialogHeading}>
-          <h1>{panel}</h1>
+          <h2>{panel}</h2>
           <button className="cursor-target" type="button" aria-label="Tutup" onClick={() => dialog.current.close()}>×</button>
         </div>
         <p>{panel === "GitHub" || panel === "LinkedIn" ? "Tautan profil belum diisi." : "Bagian ini belum diisi."}</p>
