@@ -24,6 +24,7 @@ export default function CreditsRoll({ groups, closing, signature }) {
     const lines = [...list.querySelectorAll("[data-line]")].map(el => ({
       el,
       mid: 0,
+      half: 0,
       // Credit pairs split apart sideways away from the centre, like a crawl stretching at its edges.
       name: el.matches("li") ? el.children[0] : null,
       role: el.matches("li") ? el.children[1] : null,
@@ -58,7 +59,7 @@ export default function CreditsRoll({ groups, closing, signature }) {
     function measure() {
       viewport = window.innerHeight;
       spread = Math.min(140, window.innerWidth * 0.09);
-      for (const line of lines) line.mid = line.el.offsetTop + line.el.offsetHeight / 2;
+      for (const line of lines) { line.half = line.el.offsetHeight / 2; line.mid = line.el.offsetTop + line.half; }
       const closingBox = closingEl.offsetTop + closingEl.offsetHeight / 2;
       start = viewport * 0.92;
       // End with the closing line centred; scroll 1:1 with the roll so it reads at reading speed.
@@ -107,7 +108,8 @@ export default function CreditsRoll({ groups, closing, signature }) {
           line.name.style.transform = `translate3d(${(-ease * spread).toFixed(1)}px, 0, 0)`;
           line.role.style.transform = `translate3d(${(ease * spread).toFixed(1)}px, 0, 0)`;
         }
-        const lit = away < 0.12;
+        // One line lit at a time, like the current lyric.
+        const lit = Math.abs(line.mid - centre) < line.half;
         if (lit !== line.lit) {
           line.lit = lit;
           line.el.dataset.active = String(lit);

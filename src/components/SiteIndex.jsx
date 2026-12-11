@@ -2,7 +2,7 @@ import { projects } from "../data/projects.mjs";
 import { contact, whatsappHref } from "../data/contact.mjs";
 import { museumExhibits } from "../lib/aboutExhibits.mjs";
 import { SITE } from "../lib/site.mjs";
-import { MODEL_CREDITS, MUSIC_CREDITS } from "../lib/credits.mjs";
+import { MODEL_CREDITS, MUSIC_CREDITS, STACK_CREDITS } from "../lib/credits.mjs";
 import CreditsRoll from "./CreditsRoll";
 import styles from "./Portfolio.module.css";
 
@@ -18,6 +18,10 @@ export default function SiteIndex() {
     {
       title: "Music",
       rows: MUSIC_CREDITS.map(([title, artist, href, license]) => ({ key: title, name: artist, role: license ? `${title} · ${license}` : title, href, external: true })),
+    },
+    {
+      title: "Built with",
+      rows: STACK_CREDITS.map(([name, role]) => ({ key: name, name, role })),
     },
     {
       title: "Contact",

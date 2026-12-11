@@ -13,3 +13,16 @@ export const MODEL_CREDITS = [
 // Background music: [title, artist, href, license]. Only filled-in rows are shown; the two themes
 // play /audio/bgm-dark.mp3 and /audio/bgm-light.mp3. Never guess a title or an artist here.
 export const MUSIC_CREDITS = [];
+
+// Tools the site is actually built with: [name, role]. Matches package.json and the blender/ scene.
+export const STACK_CREDITS = [
+  ["Next.js", "Framework"],
+  ["React", "Interface"],
+  ["Three.js", "3D rendering"],
+  ["GSAP", "Motion & ScrollTrigger"],
+  ["Lenis", "Smooth scroll"],
+  ["Tailwind CSS", "Styling"],
+  ["Blender", "Contact room scene"],
+  ["Figma", "Design"],
+  ["Vercel", "Hosting"],
+];
