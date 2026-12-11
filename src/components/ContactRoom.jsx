@@ -426,6 +426,9 @@ export default function ContactRoom() {
       // (GLTFLoader strips the dot from "Cylinder.011" when it sanitises node names.)
       const pen = room.getObjectByName("Cylinder011");
       if (pen) pen.name = "hit_cv";
+      // Its cream cap is a sibling node; parent it to the pen so it lifts with it on hover.
+      const penCap = room.getObjectByName("Cylinder012");
+      if (pen && penCap) { room.updateMatrixWorld(true); pen.attach(penCap); }
       const screenMat = new THREE.MeshBasicMaterial({ map: monitor.tex, toneMapped: false, alphaTest: 0.5 });
       const phoneMat = new THREE.MeshBasicMaterial({ map: phoneScreen.tex, toneMapped: false });
       disposables.push(screenMat, phoneMat);
