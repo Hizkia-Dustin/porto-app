@@ -82,9 +82,12 @@ export default function PageLoader() {
     // At 100%, with every asset loaded and the 3D sections compiled, the corridor becomes the Work
     // tunnel itself and its project cards fly out (WebGL). Before that, and without a GPU, the light
     // CSS corridor stays. The module downloads now so it is ready at 100%.
+    // Without a GPU the 3D rooms show their static fallbacks, so there is nothing to preload or compile:
+    // skip the 3D assets and the section warm-up, and let the sections mount on approach as usual.
+    const lite = softwareGpu();
     const tunnel = { cameraZ: 8 };
     let stopTunnel = () => {};
-    const tunnelModule = softwareGpu() ? null : import("../lib/loaderTunnel").catch(() => null);
+    const tunnelModule = lite ? null : import("../lib/loaderTunnel").catch(() => null);
     const startTunnel = () => tunnelModule?.then((module) => {
       if (!module || disposed || completed || entering) return;
       try {
@@ -138,8 +141,8 @@ export default function PageLoader() {
     const tasks = [
       document.fonts.ready,
       ...images.map((image) => image.decode().catch(() => {})),
-      ...PRELOAD.map((url) => fetch(url).then((response) => response.blob()).catch(() => {})),
-      ...CHUNKS.map((load) => load().catch(() => {})),
+      ...(lite ? [] : PRELOAD.map((url) => fetch(url).then((response) => response.blob()).catch(() => {}))),
+      ...(lite ? [] : CHUNKS.map((load) => load().catch(() => {}))),
     ];
     let settled = 0;
     const assets = Promise.allSettled(tasks.map((task) => Promise.resolve(task).finally(() => {
@@ -173,7 +176,7 @@ export default function PageLoader() {
     const reveal = async () => {
       await assets;
       if (disposed || completed) return;
-      await sectionsReady();
+      if (!lite) await sectionsReady();
       // One idle frame so the freshly compiled scenes settle before START appears.
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       showStart();
