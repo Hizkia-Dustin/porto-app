@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLenis } from "lenis/react";
 import gsap from "gsap";
 import { MOUNT_SECTIONS_EVENT } from "./ViewportGate";
+import { softwareGpu } from "../lib/gpu.mjs";
 import styles from "./PageLoader.module.css";
 
 // Everything the 3D sections pull in later. Fetched (into the HTTP cache) while the loader is up,
@@ -29,6 +30,7 @@ const DEPTH = 2400;
 export default function PageLoader() {
   const overlay = useRef(null);
   const counter = useRef(null);
+  const tunnelCanvas = useRef(null);
   const startButton = useRef(null);
   const enter = useRef(() => {});
   const [ready, setReady] = useState(false);
@@ -77,6 +79,19 @@ export default function PageLoader() {
     };
     // JavaScript runs, so the CSS fail-safe that hides a stuck loader is no longer needed: START decides.
     screen.style.animation = "none";
+    // At 100%, with every asset loaded and the 3D sections compiled, the corridor becomes the Work
+    // tunnel itself and its project cards fly out (WebGL). Before that, and without a GPU, the light
+    // CSS corridor stays. The module downloads now so it is ready at 100%.
+    const tunnel = { cameraZ: 8 };
+    let stopTunnel = () => {};
+    const tunnelModule = softwareGpu() ? null : import("../lib/loaderTunnel").catch(() => null);
+    const startTunnel = () => tunnelModule?.then((module) => {
+      if (!module || disposed || completed || entering) return;
+      try {
+        stopTunnel = module.startLoaderTunnel(tunnelCanvas.current, screen, tunnel);
+        screen.dataset.gl = "on";
+      } catch { /* WebGL refused: keep the CSS corridor. */ }
+    });
     let entering = false;
     // START: the click is also the gesture that lets the browser play the music.
     const walkIn = () => {
@@ -89,10 +104,12 @@ export default function PageLoader() {
         .to(screen.querySelectorAll(`.${styles.counterMask}, .${styles.start}`), {
           opacity: 0, y: -12, duration: 0.3, stagger: 0.03, ease: "power2.in",
         }, 0)
-        // Glide halfway down the tiled corridor, easing in and out (no slam into the end wall)...
+        // Glide down the corridor, easing in and out, while HZ comes a little closer...
         .to(screen.querySelector(`.${styles.camera}`), {
           z: DEPTH * 0.72, duration: 1.9, ease: "power2.inOut",
         }, 0.05)
+        .to(tunnel, { cameraZ: -12, duration: 1.9, ease: "power2.inOut" }, 0.05)
+        .fromTo(screen.querySelector(`.${styles.sign}`), { scale: 1 }, { scale: 1.7, duration: 1.9, ease: "power2.inOut" }, 0.05)
         // ...while the corridor dissolves into the page.
         .to(screen, { opacity: 0, duration: 0.6, ease: "power1.in" }, 1.4);
     };
@@ -148,10 +165,11 @@ export default function PageLoader() {
     });
 
     const showStart = () => {
-      if (disposed || completed) return;
+      if (disposed || completed || screen.dataset.state !== "loading") return;
       update(100);
       screen.dataset.state = "ready";
       setReady(true);
+      startTunnel();
       requestAnimationFrame(() => startButton.current?.focus({ preventScroll: true }));
     };
     const reveal = async () => {
@@ -169,6 +187,7 @@ export default function PageLoader() {
 
     return () => {
       disposed = true;
+      stopTunnel();
       exitTimeline?.kill();
       countTween?.kill();
       timers.forEach(clearTimeout);
@@ -196,6 +215,8 @@ export default function PageLoader() {
           </div>
           <div className={styles.fog} />
         </div>
+        <canvas className={styles.tunnel} ref={tunnelCanvas} aria-hidden="true" />
+        <div className={styles.sign} aria-hidden="true">HZ</div>
         <span className={styles.status} role="status">{ready ? "Portfolio siap. Tekan Start untuk masuk." : "Memuat portfolio Hizkia Dustin…"}</span>
         <div className={styles.counterMask} aria-hidden="true"><span ref={counter}>0%</span></div>
         <div className={styles.start} data-on={ready}>

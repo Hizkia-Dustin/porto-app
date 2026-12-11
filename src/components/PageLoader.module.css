@@ -114,6 +114,37 @@
   letter-spacing: -.055em;
 }
 
+/* WebGL corridor (the Work tunnel with its project cards); replaces the CSS one once running. */
+.tunnel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms ease;
+  touch-action: none;
+}
+
+.overlay[data-gl="on"] .tunnel { opacity: 1; }
+.overlay[data-gl="on"] .room { display: none; }
+
+/* HZ at the tunnel's vanishing point (the WORK sign's place); START takes it at 100%. */
+.sign {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: none;
+  place-items: center;
+  font: 400 clamp(44px, 7vw, 127px)/.8 var(--font-bagke), sans-serif;
+  letter-spacing: -.055em;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+
+.overlay[data-gl="on"] .sign { display: grid; }
+.overlay[data-gl="on"] .start { top: 50%; }
+.overlay[data-state="ready"] .sign { opacity: 0; }
+
 /* Depth haze: the far end sinks into the room colour. */
 .fog {
   position: absolute;
