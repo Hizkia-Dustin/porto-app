@@ -6,9 +6,11 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { contact, whatsappHref } from "../data/contact.mjs";
+import { SITE } from "../lib/site.mjs";
 import { BLINDS, FOCUS, LIGHTS, SCREEN_CENTER, handoffCamera, roomTiles, sampleContactRoom } from "../lib/contactRoom.mjs";
 import { getTheme, subscribeTheme } from "../lib/theme";
 import { playSfx } from "../lib/sound";
+import HzArrow from "./HzArrow";
 import styles from "./ContactRoom.module.css";
 
 const ROOM = "/assets/contact-room";
@@ -264,6 +266,7 @@ export default function ContactRoom() {
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     } catch {
+      root.dataset.webgl = "unavailable"; // lets the page loader stop waiting for this section
       queueMicrotask(() => setStatus("fallback"));
       return;
     }
@@ -482,11 +485,15 @@ export default function ContactRoom() {
       roomRoot = room;
       unbindTheme = subscribeTheme(applyTheme);
       applyTheme();
+      // Compile shaders behind the page loader so the room does not stall when it is first revealed.
+      renderer.compile(scene, camera);
       root.dataset.webgl = "ready";
       setStatus("ready");
       wake();
     }, undefined, () => {
-      if (!disposed) setStatus("fallback");
+      if (disposed) return;
+      root.dataset.webgl = "unavailable";
+      setStatus("fallback");
     });
 
     const trigger = ScrollTrigger.create({
@@ -772,6 +779,11 @@ export default function ContactRoom() {
             <em>{[..."ME."].map((c, i) => <span key={i} className={styles.char} style={{ "--i": i + 8 }}>{c}</span>)}</em>
           </span>
         </h2>
+        {/* CV, set as a line of the section marker: mono label, hairline, the house arrow. */}
+        <a className={`${styles.cvLink} cursor-target`} href={SITE.cv} download data-cursor-label="CV" aria-label="Download CV Hizkia Dustin Sitepu (PDF)">
+          <small>CURRICULUM VITAE / PDF</small>
+          <span>DOWNLOAD CV <HzArrow direction="down" size={14} /></span>
+        </a>
         {/* Exhibit-style callout: a dot on the object, a leader line and a typographic label. */}
         <div className={styles.callout} ref={bubbleRef} data-show="false" aria-hidden="true">
           <i className={styles.calloutDot} />
@@ -792,6 +804,7 @@ export default function ContactRoom() {
               {label}
             </button>
           ))}
+          <a className="cursor-target" href={SITE.cv} download data-cursor-label="CV" data-index={String(channels.length + 1).padStart(2, "0")}>CV</a>
           <p>
             3D:{" "}
             {CREDITS.map(([title, author, href]) => (
@@ -813,11 +826,11 @@ export default function ContactRoom() {
                 <p className={styles.bubbleOut}>{contact.whatsappGreeting}</p>
               </div>
               {wa ? (
-                <a className={`${styles.primary} cursor-target`} href={wa} target="_blank" rel="noopener noreferrer" data-cursor-label="CHAT">CHAT DI WHATSAPP ↗</a>
+                <a className={`${styles.primary} cursor-target`} href={wa} target="_blank" rel="noopener noreferrer" data-cursor-label="CHAT">CHAT DI WHATSAPP <HzArrow direction="out" size={12} /></a>
               ) : (
                 <p className={styles.missing}>Nomor WhatsApp belum diisi.</p>
               )}
-              <button type="button" className={`${styles.back} cursor-target`} onClick={close}>← KEMBALI<span className={styles.escHint}>&nbsp;(ESC)</span></button>
+              <button type="button" className={`${styles.back} cursor-target`} onClick={close}><HzArrow direction="left" size={12} /> KEMBALI<span className={styles.escHint}>&nbsp;(ESC)</span></button>
             </div>
           </div>
         )}
@@ -837,8 +850,8 @@ export default function ContactRoom() {
               </label>
               {formError && <p className={styles.error} role="alert">{formError}</p>}
               <div className={styles.actions}>
-                <button type="button" className={`${styles.back} cursor-target`} onClick={close}>← KEMBALI</button>
-                <button type="submit" className={`${styles.primary} cursor-target`}>KIRIM ↗</button>
+                <button type="button" className={`${styles.back} cursor-target`} onClick={close}><HzArrow direction="left" size={12} /> KEMBALI</button>
+                <button type="submit" className={`${styles.primary} cursor-target`}>KIRIM <HzArrow direction="out" size={12} /></button>
               </div>
             </form>
           </div>

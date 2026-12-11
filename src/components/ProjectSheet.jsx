@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { projects } from "../data/projects.mjs";
 import { playSfx } from "../lib/sound";
+import HzArrow from "./HzArrow";
 import styles from "./ProjectSheet.module.css";
 
 // Exhibit sheet: the clicked project's image on the left, an exhibit-label style sheet on the right.
@@ -103,11 +104,11 @@ export default function ProjectSheet({ index, onClose, onNavigate }) {
 
           <nav className={styles.actions} aria-label="Project navigation">
             {project.link ? (
-              <a className="cursor-target" href={project.link} target="_blank" rel="noopener noreferrer" data-cursor-label="VISIT">VIEW LIVE ↗</a>
+              <a className="cursor-target" href={project.link} target="_blank" rel="noopener noreferrer" data-cursor-label="VISIT">VIEW LIVE <HzArrow direction="out" size={12} /></a>
             ) : null}
-            <button type="button" className="cursor-target" onClick={() => onNavigate(-1)} aria-label="Previous project">←</button>
+            <button type="button" className="cursor-target" onClick={() => onNavigate(-1)} aria-label="Previous project"><HzArrow direction="left" size={14} /></button>
             <span>{number}</span>
-            <button type="button" className="cursor-target" onClick={() => onNavigate(1)} aria-label="Next project">→</button>
+            <button type="button" className="cursor-target" onClick={() => onNavigate(1)} aria-label="Next project"><HzArrow size={14} /></button>
             <button type="button" ref={closeRef} className={`${styles.close} cursor-target`} onClick={requestClose} data-cursor-label="CLOSE" data-sfx="custom">CLOSE <kbd>ESC</kbd></button>
           </nav>
         </article>

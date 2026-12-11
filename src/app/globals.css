@@ -16,6 +16,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
 ::selection { background: var(--ink); color: var(--surface); }
 
+/* House arrow (HzArrow): sits on the text baseline and nudges along its own direction on hover. */
+.hz-arrow { display: inline-block; flex: none; vertical-align: -0.12em; transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+:is(a, button):is(:hover, :focus-visible) > .hz-arrow[data-direction="right"] { transform: translateX(3px); }
+:is(a, button):is(:hover, :focus-visible) > .hz-arrow[data-direction="left"] { transform: translateX(-3px); }
+:is(a, button):is(:hover, :focus-visible) > .hz-arrow[data-direction="out"] { transform: translate(2px, -2px); }
+:is(a, button):is(:hover, :focus-visible) > .hz-arrow[data-direction="down"] { transform: translateY(3px); }
+@media (prefers-reduced-motion: reduce) { .hz-arrow { transition: none; } }
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 650ms;

@@ -85,12 +85,24 @@
 .facts dd { margin: 0; font: 500 .82rem/1.5 var(--font-mono), monospace; letter-spacing: .04em; }
 
 .insight { display: grid; gap: 8px; animation: fadeUp 600ms 900ms ease both; }
-.insight h4 { margin: 0; font: 500 .64rem/1 var(--font-mono), monospace; letter-spacing: .24em; color: var(--accent); }
+/* Exhibit-label quote: mono marker + hairline, upright serif, a hanging accent quote mark (no bar, no box). */
+.insight h4 { display: flex; align-items: center; gap: 10px; margin: 0; font: 500 .64rem/1 var(--font-mono), monospace; letter-spacing: .24em; color: var(--accent); }
+.insight h4::after { content: ""; width: 64px; height: 1px; background: currentColor; }
 .insight blockquote {
+  position: relative;
   margin: 0;
-  padding-left: 16px;
-  border-left: 2px solid var(--accent);
-  font: italic 400 1.25rem/1.4 Georgia, serif;
+  padding-left: 30px;
+  font: 400 1.28rem/1.38 "Times New Roman", Georgia, serif;
+  letter-spacing: -.01em;
+  text-wrap: pretty;
+}
+.insight blockquote::before {
+  content: "\201C";
+  position: absolute;
+  top: -.06em;
+  left: -2px;
+  font: 400 3rem/1 Georgia, serif;
+  color: var(--accent);
 }
 
 .actions {
@@ -103,6 +115,9 @@
   animation: fadeUp 500ms 1000ms ease both;
 }
 .actions a, .actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 10px 2px;
   border: 0;
   border-bottom: 1px solid currentColor;
@@ -114,7 +129,8 @@
   transition: color 160ms ease;
 }
 .actions a { color: var(--accent); margin-right: 10px; }
-.actions a:hover, .actions button:hover, .actions a:focus-visible, .actions button:focus-visible { color: var(--accent); outline: none; }
+.actions a:hover, .actions button:hover, .actions a:focus-visible, .actions button:focus-visible { color: var(--accent); }
+.actions a:focus-visible, .actions button:focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; }
 .actions span { opacity: .6; }
 .close { margin-left: auto; }
 .close kbd { margin-left: 8px; font: inherit; opacity: .55; }
@@ -219,9 +235,10 @@
     font-size: .76rem;
   }
   .insight blockquote {
-    font-size: 1.02rem;
-    padding-left: 12px;
+    font-size: 1.06rem;
+    padding-left: 24px;
   }
+  .insight blockquote::before { font-size: 2.4rem; }
   .actions {
     flex-wrap: wrap;
     gap: 10px 14px;
