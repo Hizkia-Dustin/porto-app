@@ -92,24 +92,31 @@ export function roomTiles(step = 0.18) {
 // Off-camera window blinds: they only exist to cut the window light into stripes.
 export const BLINDS = Array.from({ length: 14 }, (_, i) => [-2.4, 1.3 + i * 0.13, 1.0]);
 
-export const HOLD_CLOSE = 0.12;
-export const ZOOM_END = 0.78;
+export const HOLD_CLOSE = 0.02;
+export const ZOOM_END = 0.8;
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smoother = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 const lerp = (a, b, t) => a + (b - a) * t;
 const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const smooth = (t) => t * t * (3 - 2 * t);
+const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+// Pull-back is a constant-rate change in apparent size: distance grows exponentially, not linearly.
+// Linear distance shrank the screen to half within the first few percent and read as a cut.
+const DOLLY_RATIO = distance(WIDE.pos, WIDE.look) / distance(CLOSE.pos, CLOSE.look);
+const dolly = (t) => (Math.pow(DOLLY_RATIO, t) - 1) / (DOLLY_RATIO - 1);
 
 export function sampleContactRoom(progress, reducedMotion = false) {
   const p = reducedMotion ? 1 : clamp01(progress);
-  const zoom = smoother(clamp01((p - HOLD_CLOSE) / (ZOOM_END - HOLD_CLOSE)));
+  const zoom = smooth(clamp01((p - HOLD_CLOSE) / (ZOOM_END - HOLD_CLOSE)));
+  const travel = dolly(zoom);
   // Lift the camera on an arc so the reveal reads as "stepping back", not a dolly.
-  const pos = lerp3(CLOSE.pos, WIDE.pos, zoom);
-  pos[1] += Math.sin(zoom * Math.PI) * 0.2;
+  const pos = lerp3(CLOSE.pos, WIDE.pos, travel);
+  pos[1] += Math.sin(travel * Math.PI) * 0.2;
   return {
     zoom,
     pos,
-    look: lerp3(CLOSE.look, WIDE.look, zoom),
+    look: lerp3(CLOSE.look, WIDE.look, travel),
     fov: lerp(36, 40, zoom),
     // Room lights warm up as the room is revealed; the screen glow carries the first frames.
     light: lerp(0.08, 1, smoother(clamp01((zoom - 0.12) / 0.6))),

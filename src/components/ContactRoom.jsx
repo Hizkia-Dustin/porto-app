@@ -547,7 +547,7 @@ export default function ContactRoom() {
       // Work not loaded yet) a transparent stage would leave a bare red page.
       const work = document.getElementById("work");
       const workPinned = !!work && work.getBoundingClientRect().bottom >= window.innerHeight - 2;
-      const opacity = motion.matches || !workPinned ? 1 : THREE.MathUtils.clamp((a - 0.75) / 0.25, 0, 1);
+      const opacity = motion.matches || !workPinned ? 1 : THREE.MathUtils.clamp((a - 0.55) / 0.45, 0, 1);
       handoff = opacity;
       // Work shrinks by the same amount the camera pulls back, so the cross-fade has no double image.
       document.documentElement.style.setProperty("--work-handoff", String(opacity));
