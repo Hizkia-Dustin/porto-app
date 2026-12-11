@@ -126,37 +126,6 @@
 .title[data-in="true"] small::after { transform: scaleX(1); }
 .title[data-in="true"] .char { transform: none; }
 
-/* CV line under the title: revealed with it, pure type + hairline (no box). */
-.cvLink {
-  position: absolute;
-  z-index: 3;
-  top: calc(34px + 24px + clamp(2.8rem, 5vw, 5.2rem) * 1.08 + 22px);
-  left: 4vw;
-  display: grid;
-  gap: 8px;
-  color: var(--cr-ink);
-  text-decoration: none;
-  opacity: 0;
-  transform: translateY(10px);
-  pointer-events: none;
-  transition: opacity 500ms 500ms ease, transform 700ms 500ms cubic-bezier(.22, 1, .36, 1);
-}
-.title[data-in="true"] + .cvLink { opacity: 1; transform: none; pointer-events: auto; }
-.cvLink small { font: 500 .62rem/1 var(--font-mono), monospace; letter-spacing: .22em; color: var(--cr-accent); }
-.cvLink span {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding-bottom: 6px;
-  font: 500 .8rem/1 var(--font-mono), monospace;
-  letter-spacing: .18em;
-  text-shadow: var(--cr-text-shadow);
-  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
-  transition: color 160ms ease, background-size 320ms cubic-bezier(.22, 1, .36, 1);
-}
-.cvLink:hover span, .cvLink:focus-visible span { color: var(--cr-accent); background-size: 40% 1px; }
-.cvLink:focus-visible { outline: 1px solid var(--cr-accent); outline-offset: 6px; }
-.srNav a { padding: 10px 14px; border: 1px solid rgba(237, 221, 212, .2); color: inherit; text-decoration: none; }
 
 /* Hover callout: dot on the object, a 45-degree leader, then a typographic label. */
 .callout {
@@ -520,11 +489,8 @@
   .stage[data-interactive="true"]::before,
   .stage[data-interactive="true"]::after { opacity: 1; }
   .escHint { display: none; }
-  .cvLink { display: none; }
   .stage[data-interactive="true"] .srNav button,
-  .stage[data-interactive="true"] .srNav > a,
-  .contact[data-status="fallback"] .srNav button,
-  .contact[data-status="fallback"] .srNav > a {
+  .contact[data-status="fallback"] .srNav button {
     display: flex;
     align-items: baseline;
     gap: 10px;
@@ -542,18 +508,14 @@
     transition: color 160ms ease, border-color 160ms ease;
   }
   .stage[data-interactive="true"] .srNav button::before,
-  .stage[data-interactive="true"] .srNav > a::before,
-  .contact[data-status="fallback"] .srNav button::before,
-  .contact[data-status="fallback"] .srNav > a::before {
+  .contact[data-status="fallback"] .srNav button::before {
     content: attr(data-index);
     font: 500 .6rem/1 var(--font-mono), monospace;
     letter-spacing: .22em;
     color: var(--cr-accent);
   }
   .stage[data-interactive="true"] .srNav button::after,
-  .stage[data-interactive="true"] .srNav > a::after,
-  .contact[data-status="fallback"] .srNav button::after,
-  .contact[data-status="fallback"] .srNav > a::after {
+  .contact[data-status="fallback"] .srNav button::after {
     /* The house arrow (HzArrow "out"), as a mask so it takes the text colour. */
     margin-left: auto;
     align-self: center;

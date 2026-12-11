@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { contact, whatsappHref } from "../data/contact.mjs";
 import { SITE } from "../lib/site.mjs";
+import { STATUES } from "../lib/statueList.mjs";
 import { BLINDS, FOCUS, LIGHTS, SCREEN_CENTER, handoffCamera, roomTiles, sampleContactRoom } from "../lib/contactRoom.mjs";
 import { getTheme, subscribeTheme } from "../lib/theme";
 import { playSfx } from "../lib/sound";
@@ -25,6 +26,7 @@ const HOTSPOTS = {
   hit_poster_linkedin: { label: "LINKEDIN", hint: contact.linkedin.handle },
   hit_poster_github: { label: "GITHUB", hint: contact.github.handle },
   hit_lamp: { label: "LAMPU", hint: "On / off" },
+  hit_cv: { label: "CV", hint: "Download PDF" },
 };
 // Wall pieces slide toward the viewer on hover; desk pieces lift up.
 const ON_WALL = new Set(["hit_poster_instagram", "hit_poster_github"]);
@@ -51,7 +53,10 @@ const CREDITS = [
   ["Stylized Workplace", "SantyFrow", "https://sketchfab.com/3d-models/stylized-workplace-0860a86d4d644b2184e301bab28b5267"],
   ["Retro computer", "Urpo", "https://sketchfab.com/3d-models/retro-computer-f844c0357d284fd8baa1435e9ff31bb2"],
   ["Redmi Note 11", "fawnswing", "https://sketchfab.com/3d-models/handphone-xiaomi-redmi-note-11-3d-model-c5ff287b263149b9a5a624664a811980"],
-];
+].map(([title, author, href]) => [title, author, href, "CC BY 4.0"]).concat(
+  // Museum statues (decimated and re-coloured for the About room).
+  STATUES.map(({ title, author, href, license }) => [title, author, href, license]),
+);
 
 function cssFont(variable, fallback) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
@@ -200,6 +205,16 @@ export default function ContactRoom() {
     setPanel(null);
   }
 
+  // The pen on the desk signs the CV: clicking it downloads the PDF.
+  function downloadCv() {
+    const link = document.createElement("a");
+    link.href = SITE.cv;
+    link.download = "";
+    document.body.append(link);
+    link.click();
+    link.remove();
+  }
+
   async function copyEmail() {
     if (!contact.email) return flash("Email belum diisi");
     try {
@@ -214,6 +229,7 @@ export default function ContactRoom() {
     if (name === "hit_phone") { playSfx("phone-buzz"); return open("hit_phone"); }
     if (name === "hit_envelope") { playSfx("envelope-open"); return open("hit_envelope"); }
     if (name === "hit_computer") { playSfx("crt-beep"); return copyEmail(); }
+    if (name === "hit_cv") { playSfx("ui-hover"); return downloadCv(); }
     if (name === "hit_lamp") {
       playSfx("lamp-switch");
       lampRef.current = !lampRef.current;
@@ -406,6 +422,9 @@ export default function ContactRoom() {
     new GLTFLoader().load(`${ROOM}/room.glb?v=${ROOM_VERSION}`, (gltf) => {
       if (disposed) return;
       const room = gltf.scene;
+      // The pen on the desk is the CV hotspot.
+      const pen = room.getObjectByName("Cylinder.011");
+      if (pen) pen.name = "hit_cv";
       const screenMat = new THREE.MeshBasicMaterial({ map: monitor.tex, toneMapped: false, alphaTest: 0.5 });
       const phoneMat = new THREE.MeshBasicMaterial({ map: phoneScreen.tex, toneMapped: false });
       disposables.push(screenMat, phoneMat);
@@ -765,6 +784,7 @@ export default function ContactRoom() {
     ["hit_poster_instagram", "INSTAGRAM"],
     ["hit_poster_linkedin", "LINKEDIN"],
     ["hit_poster_github", "GITHUB"],
+    ["hit_cv", "CV"],
   ];
 
   return (
@@ -779,11 +799,6 @@ export default function ContactRoom() {
             <em>{[..."ME."].map((c, i) => <span key={i} className={styles.char} style={{ "--i": i + 8 }}>{c}</span>)}</em>
           </span>
         </h2>
-        {/* CV, set as a line of the section marker: mono label, hairline, the house arrow. */}
-        <a className={`${styles.cvLink} cursor-target`} href={SITE.cv} download data-cursor-label="CV" aria-label="Download CV Hizkia Dustin Sitepu (PDF)">
-          <small>CURRICULUM VITAE / PDF</small>
-          <span>DOWNLOAD CV <HzArrow direction="down" size={14} /></span>
-        </a>
         {/* Exhibit-style callout: a dot on the object, a leader line and a typographic label. */}
         <div className={styles.callout} ref={bubbleRef} data-show="false" aria-hidden="true">
           <i className={styles.calloutDot} />
@@ -804,11 +819,10 @@ export default function ContactRoom() {
               {label}
             </button>
           ))}
-          <a className="cursor-target" href={SITE.cv} download data-cursor-label="CV" data-index={String(channels.length + 1).padStart(2, "0")}>CV</a>
           <p>
             3D:{" "}
-            {CREDITS.map(([title, author, href]) => (
-              <a key={href} href={href} target="_blank" rel="noopener noreferrer">{title} by {author} (CC BY 4.0)</a>
+            {CREDITS.map(([title, author, href, license]) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer">{title} by {author} ({license})</a>
             ))}
           </p>
         </nav>
