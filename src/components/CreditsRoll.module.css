@@ -75,6 +75,8 @@ a.role:hover, a.role:focus-visible { opacity: 1; text-decoration: underline; tex
   mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 .roll[data-rolling] .list { position: absolute; top: 0; left: 6vw; right: 6vw; will-change: transform; }
+/* A full screen of empty space before the closing line: by the time it is centred, every credit has left. */
+.roll[data-rolling] .closing { margin-top: 62svh; }
 .roll[data-rolling] .line[data-active="true"] .role { opacity: .9; }
 .roll[data-rolling] .closing span { transition: filter 900ms cubic-bezier(.22, 1, .36, 1), letter-spacing 1100ms cubic-bezier(.22, 1, .36, 1); }
 .roll[data-rolling] .closing[data-on="false"] { opacity: .1 !important; }
