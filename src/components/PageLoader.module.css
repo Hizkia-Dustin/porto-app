@@ -1,34 +1,138 @@
+/* Page loader: a tiled museum corridor in CSS 3D. Tiles are laid toward the end wall as assets load
+   (--p, 0 to 1); START walks the camera down the corridor into the page. */
 .overlay {
+  --depth: 2400px;
+  --tile: 120px;
+  --p: 0;
+  --grout: color-mix(in srgb, var(--ink) 16%, var(--surface));
+  --glaze: color-mix(in srgb, var(--ink) 4%, var(--surface));
   position: fixed;
   inset: 0;
   z-index: 100000;
   overflow: hidden;
+  background: var(--surface);
   color: var(--ink);
   touch-action: none;
   animation: failOpen 0s 8s forwards;
 }
 
-.curtains {
+.room {
   position: absolute;
   inset: 0;
-  display: flex;
+  perspective: 620px;
+  perspective-origin: 50% 46%;
 }
 
-.curtain {
-  flex: 1;
-  height: 100%;
-  background: var(--surface);
-  margin-right: -1px;
-  will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
+/* Slow breathing of the camera while waiting; the walk-in happens on .camera. */
+.drift {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: drift 9s ease-in-out infinite alternate;
 }
+
+.camera {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.plane {
+  position: absolute;
+  backface-visibility: hidden;
+  /* Glazed tiles with grout, like the Contact room's wall. */
+  background-color: var(--glaze);
+  background-image:
+    linear-gradient(var(--grout) 4px, transparent 4px),
+    linear-gradient(90deg, var(--grout) 4px, transparent 4px);
+  background-size: var(--tile) var(--tile);
+  /* Laid a whole course at a time, from the threshold toward the end wall. */
+  --laid: round(down, calc(var(--p) * var(--depth)), var(--tile));
+  -webkit-mask-image: linear-gradient(var(--toward), #000 var(--laid), transparent var(--laid));
+  mask-image: linear-gradient(var(--toward), #000 var(--laid), transparent var(--laid));
+}
+
+/* Each plane's local "toward the end wall" direction for the reveal mask. */
+.floor {
+  --toward: to top;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--depth);
+  transform-origin: 50% 100%;
+  transform: rotateX(90deg);
+  background-position: 50% 100%;
+}
+
+.ceiling {
+  --toward: to bottom;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--depth);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background-position: 50% 0;
+}
+
+.wallLeft {
+  --toward: to right;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--depth);
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+}
+
+.wallRight {
+  --toward: to left;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: var(--depth);
+  transform-origin: 100% 50%;
+  transform: rotateY(-90deg);
+  background-position: 100% 0;
+}
+
+/* The end wall carries the monogram like a plaque; it lights up as the corridor is laid. */
+.endWall {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  transform: translateZ(calc(var(--depth) * -1));
+  opacity: calc(var(--p) * var(--p));
+  transition: opacity 500ms ease;
+}
+
+
+.endWall span {
+  font: 400 clamp(260px, 34vw, 620px)/.8 var(--font-bagke), sans-serif;
+  letter-spacing: -.055em;
+}
+
+
+/* Depth haze: the far end sinks into the room colour. */
+.fog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 34% 30% at 50% 46%, color-mix(in srgb, var(--surface) 55%, transparent), transparent 70%),
+    radial-gradient(ellipse 120% 110% at 50% 46%, transparent 55%, color-mix(in srgb, var(--surface) 70%, transparent));
+  transition: opacity 600ms ease;
+}
+
+.overlay[data-state="enter"] .fog { opacity: 0; }
 
 .meta {
   position: absolute;
+  z-index: 2;
   font: 400 clamp(11px, .85vw, 15px)/1.4 var(--font-mono), monospace;
   letter-spacing: .025em;
-  will-change: transform, opacity;
 }
 
 .identity {
@@ -40,50 +144,59 @@
 
 .caption { bottom: max(24px, env(safe-area-inset-bottom)); left: max(16px, 3vw); max-width: 56vw; }
 
-.mark {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: clamp(220px, 30vw, 540px);
-  height: clamp(220px, 30vw, 540px);
-  transform: scale(.82);
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-.slice {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 calc((3 - var(--slice)) * 25% - .5px) 0 calc(var(--slice) * 25% - .5px));
-}
-
-.slice span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  font: 400 clamp(220px, 30vw, 540px)/1 var(--font-bagke), sans-serif;
-  letter-spacing: -.055em;
-  will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-
 .counterMask {
   position: absolute;
+  z-index: 2;
   bottom: max(24px, env(safe-area-inset-bottom));
   right: max(24px, 3vw);
-  overflow: visible;
   padding: .15em .1em;
   min-width: 4.2ch;
   text-align: right;
   font: 400 clamp(32px, 4vw, 68px)/1.35 var(--font-mono), monospace;
-  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
+  transition: opacity 500ms ease;
 }
 
-.counterMask span { display: block; }
+
+/* START takes the counter's place in the corner: 100% rolls up, START rolls in. */
+.counterMask { overflow: hidden; }
+.counterMask span { display: block; transition: transform 700ms cubic-bezier(.22, 1, .36, 1); }
+.overlay[data-state="ready"] .counterMask span { transform: translateY(-110%); }
+
+.start {
+  position: absolute;
+  z-index: 3;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: max(24px, 3vw);
+  overflow: hidden;
+  padding: .15em .1em;
+  font: 400 clamp(32px, 4vw, 68px)/1.35 var(--font-mono), monospace;
+  pointer-events: none;
+}
+
+.start[data-on="true"] { pointer-events: auto; }
+
+.startButton {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.startButton span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 700ms 120ms cubic-bezier(.22, 1, .36, 1), color 250ms ease;
+}
+
+.startButton i { display: inline-block; font-style: normal; transition: transform 400ms cubic-bezier(.22, 1, .36, 1); }
+.start[data-on="true"] .startButton span { transform: none; }
+.startButton:hover span, .startButton:focus-visible span { color: var(--accent); }
+.startButton:hover i, .startButton:focus-visible i { transform: translateX(.25em); }
+.startButton:focus-visible { outline: none; }
 
 .status, .skip:not(:focus-visible) {
   position: absolute;
@@ -97,28 +210,30 @@
 
 .skip:focus-visible {
   position: absolute;
+  z-index: 3;
   bottom: 24px;
-  right: 24px;
-  padding: 12px 16px;
-  border: 1px solid currentColor;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 0;
+  border: 0;
   background: transparent;
   color: inherit;
   font: 12px var(--font-mono), monospace;
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) rotateY(-1.2deg); }
+  to { transform: translate3d(0, -6px, 140px) rotateY(1.2deg); }
 }
 
 @keyframes failOpen { to { visibility: hidden; pointer-events: none; } }
 
 @media (max-width: 640px) {
-  .mark {
-    width: clamp(160px, 46vw, 260px);
-    height: clamp(160px, 46vw, 260px);
-  }
-  .slice span {
-    font-size: clamp(160px, 46vw, 260px);
-  }
-  .counterMask {
+  .overlay { --tile: 110px; }
+  .room { perspective: 420px; }
+  .counterMask, .start {
     bottom: max(20px, env(safe-area-inset-bottom));
     right: max(16px, 3vw);
     font-size: clamp(28px, 8vw, 44px);
@@ -126,5 +241,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mark { display: none; }
+  .drift { animation: none; }
+  .startButton span, .counterMask span { transition: none; }
 }

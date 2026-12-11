@@ -23,11 +23,15 @@ const PRELOAD = [
 const CHUNKS = [() => import("./AboutAtrium"), () => import("./WorkSection"), () => import("./ContactRoom")];
 // The three gated sections report data-webgl="ready" (or "unavailable") once built and compiled.
 const SECTION_COUNT = 3;
+// Corridor depth in px; matches --depth in PageLoader.module.css.
+const DEPTH = 2400;
 
 export default function PageLoader() {
   const overlay = useRef(null);
   const counter = useRef(null);
-  const skip = useRef(() => {});
+  const startButton = useRef(null);
+  const enter = useRef(() => {});
+  const [ready, setReady] = useState(false);
   const [finished, setFinished] = useState(false);
   const lenis = useLenis();
 
@@ -71,8 +75,29 @@ export default function PageLoader() {
       restore();
       setFinished(true);
     };
-    skip.current = finish;
-    const onKey = (event) => { if (event.key === "Escape") finish(); };
+    // JavaScript runs, so the CSS fail-safe that hides a stuck loader is no longer needed: START decides.
+    screen.style.animation = "none";
+    let entering = false;
+    // START: the click is also the gesture that lets the browser play the music.
+    const walkIn = () => {
+      if (disposed || completed || entering) return;
+      entering = true;
+      countTween?.kill();
+      if (motion.matches) { finish(); return; }
+      screen.dataset.state = "enter";
+      exitTimeline = gsap.timeline({ onComplete: finish })
+        .to(screen.querySelectorAll(`.${styles.meta}, .${styles.counterMask}, .${styles.start}`), {
+          opacity: 0, y: -12, duration: 0.3, stagger: 0.03, ease: "power2.in",
+        }, 0)
+        // Glide halfway down the tiled corridor, easing in and out (no slam into the end wall)...
+        .to(screen.querySelector(`.${styles.camera}`), {
+          z: DEPTH * 0.45, duration: 1.6, ease: "power2.inOut",
+        }, 0.05)
+        // ...while the corridor dissolves into the page.
+        .to(screen, { opacity: 0, duration: 0.9, ease: "power1.inOut" }, 0.75);
+    };
+    enter.current = walkIn;
+    const onKey = (event) => { if (event.key === "Escape") walkIn(); };
     document.addEventListener("keydown", onKey);
     motion.addEventListener("change", finish);
 
@@ -84,8 +109,12 @@ export default function PageLoader() {
       if (disposed || completed) return;
       countTween?.kill();
       countTween = gsap.to(progress, {
-        value, duration: motion.matches ? 0 : 0.3, ease: "power2.out",
-        onUpdate: () => { counter.current.textContent = `${Math.round(progress.value)}%`; },
+        value, duration: motion.matches ? 0 : 0.45, ease: "power2.out",
+        onUpdate: () => {
+          counter.current.textContent = `${Math.round(progress.value)}%`;
+          // The corridor's tiles are laid from the threshold toward the end wall as loading advances.
+          screen.style.setProperty("--p", (progress.value / 100).toFixed(4));
+        },
       });
     };
 
@@ -118,32 +147,24 @@ export default function PageLoader() {
       check();
     });
 
+    const showStart = () => {
+      if (disposed || completed) return;
+      update(100);
+      screen.dataset.state = "ready";
+      setReady(true);
+      requestAnimationFrame(() => startButton.current?.focus({ preventScroll: true }));
+    };
     const reveal = async () => {
       await assets;
       if (disposed || completed) return;
       await sectionsReady();
-      // One idle frame so the freshly compiled scenes settle before the curtains lift.
+      // One idle frame so the freshly compiled scenes settle before START appears.
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      if (disposed || completed) return;
-      if (motion.matches) { finish(); return; }
-      update(100);
-      exitTimeline = gsap.timeline({ onComplete: finish })
-        .to(screen.querySelector(`.${styles.mark}`), {
-          opacity: 1, scale: 1, duration: 0.3, ease: "expo.out",
-        }, 0)
-        .to(screen.querySelectorAll(`.${styles.meta}, .${styles.counterMask}`), {
-          opacity: 0, y: -16, duration: 0.18, ease: "power2.in",
-        }, 0.15)
-        .to(screen.querySelectorAll(`.${styles.slice} span`), {
-          yPercent: -110, duration: 0.32, stagger: 0.025, ease: "power3.inOut",
-        }, 0.2)
-        .to(screen.querySelectorAll(`.${styles.curtain}`), {
-          yPercent: -101, duration: 0.42, stagger: 0.03, ease: "power4.inOut",
-        }, 0.28);
+      showStart();
     };
     reveal();
-    // Failed assets, a slow connection or an interrupted animation must never trap the visitor.
-    const watchdog = setTimeout(finish, 20000);
+    // Failed assets or a slow connection must never trap the visitor: offer START anyway.
+    const watchdog = setTimeout(showStart, 20000);
     timers.add(watchdog);
 
     return () => {
@@ -161,20 +182,30 @@ export default function PageLoader() {
 
   return (
     <>
-      <div className={styles.overlay} ref={overlay} data-page-loader data-lenis-prevent>
-        <div className={styles.curtains} aria-hidden="true">
-          {[0, 1, 2, 3].map((panel) => <div className={styles.curtain} key={panel} />)}
+      <div className={styles.overlay} ref={overlay} data-page-loader data-lenis-prevent data-state="loading">
+        {/* A tiled museum corridor in CSS 3D: floor, ceiling and walls recede to an end wall. */}
+        <div className={styles.room} aria-hidden="true">
+          <div className={styles.drift}>
+            <div className={styles.camera}>
+              <div className={`${styles.plane} ${styles.floor}`} />
+              <div className={`${styles.plane} ${styles.ceiling}`} />
+              <div className={`${styles.plane} ${styles.wallLeft}`} />
+              <div className={`${styles.plane} ${styles.wallRight}`} />
+              <div className={styles.endWall}><span>HZ</span></div>
+            </div>
+          </div>
+          <div className={styles.fog} />
         </div>
-        <span className={styles.status} role="status">Memuat portfolio Hizkia Dustin…</span>
+        <span className={styles.status} role="status">{ready ? "Portfolio siap. Tekan Start untuk masuk." : "Memuat portfolio Hizkia Dustin…"}</span>
         <div className={`${styles.meta} ${styles.identity}`} aria-hidden="true">HIZKIA DUSTIN<span>DESIGN & CODE</span></div>
-        <div className={styles.mark} aria-hidden="true">
-          {[0, 1, 2, 3].map((slice) => (
-            <div className={styles.slice} style={{ "--slice": slice }} key={slice}><span>HZ</span></div>
-          ))}
-        </div>
         <div className={`${styles.meta} ${styles.caption}`} aria-hidden="true">LEARN FROM<br />EVERYWHERE.</div>
         <div className={styles.counterMask} aria-hidden="true"><span ref={counter}>0%</span></div>
-        <button className={styles.skip} type="button" onClick={() => skip.current()}>Lewati intro</button>
+        <div className={styles.start} data-on={ready}>
+          <button ref={startButton} className={`${styles.startButton} cursor-target`} type="button" data-cursor-label="ENTER" data-sfx="none" aria-label="Start: masuk ke portfolio, musik menyala" onClick={() => enter.current()} disabled={!ready} tabIndex={ready ? 0 : -1}>
+            <span>START <i aria-hidden="true">→</i></span>
+          </button>
+        </div>
+        {!ready && <button className={styles.skip} type="button" onClick={() => enter.current()}>Lewati intro</button>}
       </div>
       <noscript><style>{`.${styles.overlay}{display:none}`}</style></noscript>
     </>
