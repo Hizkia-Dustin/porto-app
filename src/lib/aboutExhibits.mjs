@@ -64,7 +64,7 @@ export const museumExhibits = [
         description: "Mengatur kebutuhan logistik peralatan dan konsumsi acara teknologi SITE 62, sekaligus merangkap tugas sekretaris bendahara dalam pembukuan arus kas, inventarisasi, dan persuratan resmi.",
       },
       {
-        title: "Perkumpulan Orang Batak",
+        title: "KMBV",
         role: "Panitia PDD",
         tag: "PUBLIKASI, DESAIN & DOKUMENTASI",
         description: "Memimpin perancangan identitas visual dan materi promosi acara kedaerahan, pengelolaan feed media sosial, serta mendokumentasikan seluruh rangkaian kegiatan dalam format foto dan video.",
